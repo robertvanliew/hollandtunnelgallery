@@ -1,4 +1,5 @@
-import { ADDRESS, GALLERY, LAST_REVIEWED, SITE_URL } from './site';
+import { ADDRESS, GALLERY, GALLERY_INFO, HOURS, LAST_REVIEWED, SITE_URL } from './site';
+import { spanOn } from './hours';
 import { linkItems, type Archive, type Person, type Show } from './people';
 import { filmEmbed } from './film';
 
@@ -22,11 +23,19 @@ function nyAt(date: string, hour: number) {
 }
 
 /** Start and end as full datetimes. Concerts and one-day events use the hours in their listing
- *  ("4–7 pm", "3 pm"); otherwise the gallery's opening hours, 1–5 pm. Validators flag date-only events. */
+ *  ("4–7 pm", "3 pm"); otherwise the gallery's opening hours on those days (src/data/gallery.json), or
+ *  1–5 pm when the gallery is closed that day. Validators flag date-only events. */
 function eventTimes(s: Show): [string, string] {
   const end = s.endDate ?? s.startDate;
   const full = /^\d{4}-\d{2}-\d{2}$/;
   if (!full.test(s.startDate) || !full.test(end)) return [s.startDate, end]; // year-only dates stay as they are
+  // Events edited in the admin panel carry exact 24-hour times ("16:00").
+  if (s.startTime && end === s.startDate) {
+    const t = (v: string) => { const [h, mm] = v.split(':').map(Number); return h + (mm || 0) / 60; };
+    const from = t(s.startTime);
+    const to = s.endTime ? t(s.endTime) : from + 2;
+    return [nyAt(s.startDate, from), nyAt(s.startDate, to > from ? to : from + 2)];
+  }
   const m = (s.reception ?? '').match(/(\d{1,2})(?::(\d{2}))?\s*(?:–|-|to)?\s*(?:(\d{1,2})(?::(\d{2}))?)?\s*(am|pm)/i);
   const pm = (h: number) => (m?.[5]?.toLowerCase() === 'pm' && h < 12 ? h + 12 : h);
   if (m && end === s.startDate) {
@@ -34,11 +43,16 @@ function eventTimes(s: Show): [string, string] {
     const to = m[3] ? pm(Number(m[3])) + Number(m[4] ?? 0) / 60 : from + 2;
     return [nyAt(s.startDate, from), nyAt(s.startDate, to > from ? to : from + 2)];
   }
-  return [nyAt(s.startDate, 13), nyAt(end, 17)];
+  const hour = (t: string | undefined, fallback: number) => {
+    if (!t) return fallback;
+    const [h, m] = t.split(':').map(Number);
+    return Number.isFinite(h) ? h + (m || 0) / 60 : fallback;
+  };
+  return [nyAt(s.startDate, hour(spanOn(HOURS, s.startDate)?.opens, 13)), nyAt(end, hour(spanOn(HOURS, end)?.closes, 17))];
 }
 
-const LOCATION = { '@type': 'ArtGallery', name: 'Holland Tunnel Gallery', address: ADDRESS } as const;
-const ORGANIZER = { '@type': 'ArtGallery', name: 'Holland Tunnel Gallery', url: `${SITE_URL}/` } as const;
+const LOCATION = { '@type': 'ArtGallery', name: GALLERY_INFO.name, address: ADDRESS } as const;
+const ORGANIZER = { '@type': 'ArtGallery', name: GALLERY_INFO.name, url: `${SITE_URL}/` } as const;
 
 /** Event photo when a page doesn't pass the show's own image: the gallery interior. */
 const FALLBACK_EVENT_IMAGE = '/img/gallery-installation-view-1.webp';
@@ -68,7 +82,7 @@ export function eventNode(s: Show, opts: { image?: string; performers?: Person[]
       price: '0',
       priceCurrency: 'USD',
       availability: 'https://schema.org/InStock',
-      url: abs(s.url),
+      url: s.ticketUrl ?? abs(s.url),
       validFrom: /^\d{4}-\d{2}-\d{2}$/.test(s.startDate) ? nyAt(s.startDate, 0) : s.startDate,
     },
   };
@@ -79,7 +93,7 @@ export function eventNode(s: Show, opts: { image?: string; performers?: Person[]
     name: p.name,
     ...(p.url ? { url: abs(p.url), '@id': `${abs(p.url)}#person` } : {}),
   }));
-  const named = (s.artists ?? [])
+  const named = [...(s.artists ?? []), ...(s.performers ?? [])]
     .filter((n) => !linked.some((p) => p.name === n))
     .map((name) => ({ '@type': 'Person', name }));
   if (linked.length || named.length) node.performer = [...linked, ...named];

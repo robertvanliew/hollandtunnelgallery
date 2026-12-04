@@ -8,6 +8,17 @@ npm run dev        # http://localhost:4321
 npm run build      # static pages + one Vercel function (/api/forms)
 ```
 
+## Admin panel
+
+The owner edits the site, the mailing list, newsletters and inquiries at `/admin`. Publishing commits the change to `main` through the GitHub API, so the JSON files below stay the source of truth.
+
+- [OWNER_GUIDE.md](OWNER_GUIDE.md): how to use it, in plain language with screenshots
+- [TECHNICAL_HANDOFF.md](TECHNICAL_HANDOFF.md): setup, environment variables, DNS, backups, users
+- [ACCOUNTS.md](ACCOUNTS.md): every outside account, and how to transfer it to the gallery
+- [WALKTHROUGH.md](WALKTHROUGH.md): demo script
+
+Locally, run `npm run dev` and open `/admin`. It uses an embedded database and writes emails to `.admin-data/outbox/` (see the handoff doc).
+
 ## Where things are
 
 | Path | What |
@@ -100,7 +111,7 @@ In the Vercel project settings, add:
 
 - `RESEND_API_KEY`: required to send.
 - `FORMS_FROM`: e.g. `Holland Tunnel Gallery <forms@hollandtunnelgallery.com>` once the domain is verified in Resend. The default `onboarding@resend.dev` only delivers to the Resend account owner's own address.
-- `FORMS_TO`: defaults to `hollandtunnelart@gmail.com`.
+- `FORMS_TO`: defaults to `info@hollandtunnelgallery.com`.
 
 Without a key, the private demo logs submissions and still shows the thank-you page. The public site returns an error asking people to email instead. Photos are limited to 4 MB (Vercel's request size limit).
 

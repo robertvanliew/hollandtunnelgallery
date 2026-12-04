@@ -6,35 +6,23 @@
 import Base from '../layouts/Base.astro';
 import '../styles/pages.css';
 import { Picture, getImage } from 'astro:assets';
-import roomWindows from '../assets/rent/room-windows.jpg';
-import roomBeams from '../assets/rent/room-beams.jpg';
-import roomBrick from '../assets/rent/room-brick-wall.jpg';
-import roomLength from '../assets/rent/room-length.jpg';
-import roomWide from '../assets/rent/room-wide.jpg';
-import roomDoorway from '../assets/rent/room-doorway.jpg';
-import stairs from '../assets/rent/stairs.jpg';
-import front from '../assets/rent/building-front.jpg';
-import doors from '../assets/rent/building-doors.jpg';
-import street from '../assets/rent/building-street.jpg';
 import { SITE_URL, ADDRESS } from '../lib/site';
+import { assetImage } from '../lib/assets';
+import page from '../data/pages/rent.json';
+import rentals from '../data/rentals.json';
 import Lightbox from '../components/Lightbox.astro';
 
-// "Inside and out". `cls` sets the tile size in the 4-column grid; the rows fill exactly.
-const PHOTOS: { src: ImageMetadata; alt: string; cls?: string }[] = [
-  { src: roomBeams, cls: 'wide tall', alt: 'The studio: wide wooden floorboards, a timber post and beam, and windows along the wall' },
-  { src: front, cls: 'tall', alt: '46 Chambers Street: the 1860 red brick warehouse with its black garage door and arched doorways' },
-  { src: stairs, cls: 'tall', alt: 'The black steel staircase up to the second-floor studio' },
-  { src: roomBrick, cls: 'tall', alt: 'The studio toward the exposed brick wall at the far end' },
-  { src: roomDoorway, cls: 'tall', alt: 'An arched brick doorway opening into the studio' },
-  { src: roomLength, cls: 'wide', alt: 'The full length of the studio, with track lighting along the ceiling' },
-  { src: doors, cls: 'wide', alt: 'The black garage door and gated entrance of 46 Chambers Street' },
-  { src: roomWide, cls: 'wide', alt: 'The studio in daylight, with windows on two sides' },
-  { src: street, cls: 'wide', alt: "Chambers Street outside the building, in Newburgh's Historic District" },
-];
+// Page texts: src/data/pages/rent.json ("Rent page" in the admin panel). The space itself (description,
+// rates, what's included, photos): src/data/rentals.json ("Rental spaces"). This page shows the first space.
+const space = rentals.spaces[0];
+const heroImg = assetImage(page.hero.image.src);
+
+// "Inside and out". `size` sets the tile size in the 4-column grid ("wide", "tall", "wide tall").
+const PHOTOS = space.photos.map((p) => ({ src: assetImage(p.src), alt: p.alt, cls: (p as { size?: string }).size || undefined }));
 
 // Full-size versions for the photo viewer (WebP, never wider than the original).
 const FULL = await Promise.all(PHOTOS.map((p) => getImage({ src: p.src, width: Math.min(p.src.width, 1800), format: 'webp' })));
-const share = await getImage({ src: roomWindows, width: 1200, format: 'jpg' });
+const share = await getImage({ src: heroImg, width: 1200, format: 'jpg' });
 const url = `${SITE_URL}/rent`;
 const jsonld = {
   '@context': 'https://schema.org',
@@ -42,7 +30,7 @@ const jsonld = {
     {
       '@type': ['Place', 'EventVenue'],
       '@id': `${url}#studio`,
-      name: 'The Studio at 46 Chambers Street · Holland Tunnel',
+      name: `${space.name} at ${ADDRESS.streetAddress} · Holland Tunnel`,
       description:
         'A 900 sq ft second-floor art studio in an 1860 warehouse in Newburgh, NY, for rent by the hour or by the month: wide wooden floors, tall ceilings, large windows, track lighting and a sliding barn-door entrance. Not for residential use.',
       url,
@@ -50,16 +38,7 @@ const jsonld = {
       address: ADDRESS,
       containedInPlace: { '@id': `${SITE_URL}/#gallery` },
       floorSize: { '@type': 'QuantitativeValue', value: 900, unitCode: 'FTK' },
-      amenityFeature: [
-        'Wooden floors',
-        'Tall ceilings',
-        'Large windows',
-        'Track lighting',
-        'Sliding barn-door entrance',
-        'Heat and electricity included (monthly)',
-        'Shared bathroom',
-        'Shared yard',
-      ].map((name) => ({ '@type': 'LocationFeatureSpecification', name, value: true })),
+      amenityFeature: space.included.map((name) => ({ '@type': 'LocationFeatureSpecification', name, value: true })),
     },
     {
       '@type': 'BreadcrumbList',
@@ -72,19 +51,19 @@ const jsonld = {
 };
 ---
 <Base
-  title="Studio for Rent by the Hour or Month · Newburgh, NY"
-  description="Rent a 900 sq ft art studio in an 1860 warehouse in Newburgh's Historic District: wood floors, tall ceilings, big windows. By the hour for workshops, rehearsals, shoots and meetings, or by the month as your own studio."
+  title={page.meta.title}
+  description={page.meta.description}
   path="/rent"
   active="rent"
   jsonld={jsonld}
 >
   <section class="page-hero studio-hero">
-    <Picture src={roomWindows} alt="The studio at 46 Chambers Street: an open room with wide wooden floorboards, timber posts and beams, and tall windows"
+    <Picture src={heroImg} alt={page.hero.image.alt}
       formats={['avif', 'webp']} widths={[640, 1000, 1561]} sizes="100vw" loading="eager" fetchpriority="high" />
     <div class="wrap">
-      <p class="eyebrow" style="color:#fff;">Rent the studio · Newburgh Historic District</p>
-      <h1>A studio, <span>by the hour or month</span></h1>
-      <p class="lede">900 sq ft of light, wood floors and tall ceilings on the second floor of an 1860 warehouse at 46 Chambers Street, home of Holland Tunnel Gallery.</p>
+      <p class="eyebrow" style="color:#fff;">{page.hero.kicker}</p>
+      <h1>{page.hero.heading}{page.hero.headingAccent && <> <span>{page.hero.headingAccent}</span></>}</h1>
+      <p class="lede">{page.hero.lede}</p>
       <div class="btn-row">
         <a class="btn" href="#inquire">Check availability</a>
         <a class="btn light" href="#photos">See the space</a>
@@ -95,10 +74,7 @@ const jsonld = {
   <section>
     <div class="wrap">
       <div class="specs">
-        <div class="spec"><b>900 sq ft</b><span>open floor on the second floor</span></div>
-        <div class="spec"><b>Hourly</b><span>workshops, rehearsals, shoots, meetings</span></div>
-        <div class="spec"><b>Monthly</b><span>your own studio, heat &amp; electricity included</span></div>
-        <div class="spec"><b>1860</b><span>historic warehouse building</span></div>
+        {page.specs.map((s) => <div class="spec"><b>{s.value}</b><span>{s.text}</span></div>)}
       </div>
     </div>
   </section>
@@ -106,54 +82,38 @@ const jsonld = {
   <section style="padding-top:0;">
     <div class="wrap split">
       <div>
-        <p class="eyebrow orange">The space</p>
-        <h2>Light, wood and brick</h2>
-        <p class="lede">An open room with wide wooden floorboards, timber posts and beams, exposed brick, track lighting and big windows on two sides. You come in through a solid sliding barn door, one flight up from Chambers Street.</p>
+        <p class="eyebrow orange">{page.space.label}</p>
+        <h2>{page.space.heading}</h2>
+        <p class="lede">{space.description}</p>
       </div>
       <ul class="amenities">
-        <li>900 sq ft open floor</li>
-        <li>Tall ceilings with track lighting</li>
-        <li>Wide wooden floorboards</li>
-        <li>Large windows on two sides</li>
-        <li>Sliding barn-door entrance</li>
-        <li>Shared bathroom</li>
-        <li>Shared yard</li>
-        <li>Newburgh Historic District location</li>
+        {space.included.map((item) => <li>{item}</li>)}
       </ul>
     </div>
   </section>
 
   <section class="wash">
     <div class="wrap">
-      <p class="eyebrow orange">Two ways to rent</p>
-      <h2>By the hour, or by the month</h2>
+      <p class="eyebrow orange">{page.terms.label}</p>
+      <h2>{page.terms.heading}</h2>
+      {space.rates && <p class="rates">{space.rates}</p>}
       <div class="terms">
+        {page.terms.items.map((t) => (
         <div>
-          <h3>By the hour</h3>
-          <p>Book the studio for a workshop, class, rehearsal, meeting, small gathering, or a photo or film shoot. Tell us your date and how long you need it, and we'll send availability and rates.</p>
+          <h3>{t.title}</h3>
+          <p>{t.text}</p>
         </div>
-        <div>
-          <h3>By the month</h3>
-          <p>Make it your own private studio on a monthly lease, with heat and electricity included. For work and creative use only: the studio is not for residential use.</p>
-        </div>
-        <div>
-          <h3>Among artists</h3>
-          <p>The building houses several multimedia artists, with Holland Tunnel Gallery downstairs: exhibitions, music nights and film screenings every weekend.</p>
-        </div>
+        ))}
       </div>
     </div>
   </section>
 
   <section>
     <div class="wrap">
-      <p class="eyebrow orange">Made for</p>
-      <h2>Making, meeting, gathering</h2>
+      <p class="eyebrow orange">{page.uses.label}</p>
+      <h2>{page.uses.heading}</h2>
       <div class="uses">
-        <div class="use"><b>Workshops &amp; classes</b><span>Painting, drawing, movement, writing: room for a group to spread out.</span></div>
-        <div class="use"><b>Rehearsals</b><span>Music, dance and theater, with space to move.</span></div>
-        <div class="use"><b>Photo &amp; film</b><span>Daylight from two sides, wood floors, brick and beams.</span></div>
-        <div class="use"><b>Meetings</b><span>Offsites and team days somewhere inspiring.</span></div>
-        <div class="use"><b>Your studio</b><span>A monthly workspace in a building full of artists.</span></div>
+        {page.uses.items.map((u) => <div class="use"><b>{u.title}</b><span>{u.text}</span></div>)}
       </div>
     </div>
   </section>
@@ -162,8 +122,8 @@ const jsonld = {
     <div class="wrap">
       <div class="section-head">
         <div>
-          <p class="eyebrow orange">The studio</p>
-          <h2>Inside and out</h2>
+          <p class="eyebrow orange">{page.photos.label}</p>
+          <h2>{page.photos.heading}</h2>
         </div>
       </div>
       <div class="gallery" data-lb-group>
@@ -182,9 +142,9 @@ const jsonld = {
 
   <section class="wash" id="inquire">
     <div class="wrap" style="max-width: 860px;">
-      <p class="eyebrow orange">Inquire</p>
-      <h2>Check availability</h2>
-      <p class="lede">Tell us how you'd like to use the studio. Paulien will reply personally with availability and rates.</p>
+      <p class="eyebrow orange">{page.inquire.label}</p>
+      <h2>{page.inquire.heading}</h2>
+      <p class="lede">{page.inquire.lede}</p>
       <form name="rental-inquiry" method="POST" action="/api/forms" style="margin-top: 28px;">
         <input type="hidden" name="form-name" value="rental-inquiry" />
         <p class="vh"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off" /></label></p>
@@ -235,6 +195,7 @@ const jsonld = {
 <script src="/js/site.js" is:inline defer></script>
 <style>
   /* The studio photo is bright (white walls, daylight), so the text needs a deeper shade behind it. */
+  .rates { margin-top: 10px; font-weight: 600; }
   .studio-hero::after { background: linear-gradient(to top, rgba(0,0,0,.86) 0%, rgba(0,0,0,.6) 50%, rgba(0,0,0,.2) 100%); }
 </style>
 </Base>

@@ -1,0 +1,116 @@
+{
+  "meta": {
+    "title": "Holland Tunnel Gallery · Art, Music & Events in Newburgh, NY"
+  },
+  "hero": {
+    "intro": "Contemporary art, music & film in Newburgh, NY",
+    "betweenNote": "The next exhibition will be announced soon. Visit by appointment, or join the list to hear about the opening first."
+  },
+  "program": {
+    "kicker": "On Chambers Street",
+    "heading": "Art, music & film",
+    "concertUpcomingNote": "Suggested donation $10.",
+    "concertPastNote": "Join the list to hear about the next one.",
+    "items": [
+      {
+        "when": "Monthly",
+        "tag": "Cinema Club · Doors 6 pm, film 7 pm",
+        "title": "Cinema Club",
+        "link": "#newsletter",
+        "text": "Classic films picked by programmer Kent Peterson, hosted by Paulien Lethen. Free popcorn, drinks available. Membership $10 a year, then $5 a film.",
+        "image": { "src": "home/holland-tunnel-postcard.jpg", "alt": "" },
+        "anchor": "cinema-club"
+      },
+      {
+        "when": "By booking",
+        "tag": "Schools · Grades 6–12",
+        "title": "School visits",
+        "link": "/schools",
+        "text": "An artist film in the screening room, a guided look at the show, a hands-on workshop and a wrap-up.",
+        "image": { "src": "home/reclamation-2025-gibian-gallery-view.webp", "alt": "" },
+        "anchor": ""
+      }
+    ]
+  },
+  "recent": {
+    "heading": "Recent shows"
+  },
+  "artists": {
+    "heading": "Artists & musicians, one network",
+    "text": "Every artist who has shown or played here, and who they've shown with. Follow the connections from one show to the next."
+  },
+  "story": {
+    "label": "Since 1997",
+    "heading": "From a garden shed in Williamsburg to Newburgh",
+    "body": "<p>Paulien Lethen opened Holland Tunnel in 1997 in a Home Depot garden shed in her Williamsburg backyard. It grew into a Brooklyn institution, a summer gallery on the Greek island of Paros, and since 2018, a home in an 1860 warehouse in Newburgh's Historic District.</p><p>Today, as Holland Tunnel Revisited, it runs a full program of shows, concerts and films, open every weekend.</p>",
+    "founderImage": { "src": "home/paulien-lethen-portrait.webp", "alt": "Paulien Lethen standing in a gallery doorway" },
+    "founderCaption": "Paulien Lethen, artist and founder-director. Featured in Yara Hannema's documentary <em>Requiem for Williamsburg</em>.",
+    "quote": {
+      "text": "One of the quirkiest spaces in Williamsburg … a front-runner for first place as the tiniest gallery in the metropolitan area.",
+      "cite": "Roberta Smith, The New York Times"
+    },
+    "timeline": [
+      { "year": "1997", "text": "Garden shed, Williamsburg" },
+      { "year": "2000", "text": "Summer gallery, Paros" },
+      { "year": "2018", "text": "Opens in Newburgh" },
+      { "year": "2025", "text": "Holland Tunnel Revisited" }
+    ]
+  },
+  "rent": {
+    "kicker": "Rent the studio",
+    "heading": "A studio upstairs, by the hour or month",
+    "text": "900 square feet on the second floor, with wood floors, tall ceilings and big windows. Rent it by the hour for workshops, rehearsals, shoots and meetings, or by the month as your own studio.",
+    "images": [
+      { "src": "rent/room-beams.jpg", "alt": "The upstairs studio: wide wooden floorboards, a timber post and beam, and tall windows" },
+      { "src": "rent/room-wide.jpg", "alt": "The studio in daylight, with windows on two sides" }
+    ]
+  },
+  "visit": {
+    "heading": "Plan your visit",
+    "aside": "Bringing a class? <a href=\"/schools\">School visits for grades 6–12 →</a>",
+    "mapPhotos": [
+      {
+        "image": { "src": "home/46-chambers-street-front.jpg", "alt": "Holland Tunnel Gallery at 46 Chambers Street, Newburgh NY: a three-story red-brick building with arched windows and a black roll-up door marked 46, between two black doors" },
+        "tab": "The building",
+        "caption": "The red-brick building with the black door marked 46",
+        "focus": "50% 86%"
+      },
+      {
+        "image": { "src": "home/46-chambers-street-doors.jpg", "alt": "The doors of Holland Tunnel Gallery seen from the sidewalk on Chambers Street, Newburgh NY: a black roll-up door marked 46 and a black gated door in red brick" },
+        "tab": "At the door",
+        "caption": "At street level on Chambers Street",
+        "focus": ""
+      },
+      {
+        "image": { "src": "home/46-chambers-street-hallway.jpg", "alt": "Inside Holland Tunnel Gallery: a long white hallway with framed works on the walls, black pendant lamps and wide-plank wood floors" },
+        "tab": "Inside",
+        "caption": "Inside: the gallery hallway",
+        "focus": ""
+      },
+      {
+        "image": { "src": "home/46-chambers-street-main-room.jpg", "alt": "The main room at Holland Tunnel Gallery: a black baby grand piano under a chandelier, framed black-and-white works on the walls, and musicians setting up" },
+        "tab": "Main room",
+        "caption": "The main room, with the baby grand",
+        "focus": ""
+      }
+    ]
+  },
+  "faq": {
+    "heading": "Good to know",
+    "openQuestion": "Is Holland Tunnel Gallery open?",
+    "items": [
+      {
+        "question": "Can I rent a space at Holland Tunnel?",
+        "answer": "Yes. The 900 sq ft studio on the second floor of 46 Chambers Street is for rent by the hour, for workshops, rehearsals, shoots, meetings and small gatherings, or by the month as a private studio with heat and electricity included. <a href=\"/rent\">See the studio</a>."
+      },
+      {
+        "question": "Is it the same Holland Tunnel Gallery from Williamsburg?",
+        "answer": "Yes. Paulien Lethen founded Holland Tunnel in Williamsburg, Brooklyn in 1997, ran a summer gallery on Paros, Greece from 2000, and moved the gallery to Newburgh in 2018."
+      }
+    ]
+  },
+  "newsletter": {
+    "heading": "Don't miss an opening",
+    "text": "One email a month: the show on view, films, music nights and openings. No spam."
+  }
+}

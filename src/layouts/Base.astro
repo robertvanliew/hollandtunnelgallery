@@ -9,11 +9,13 @@ import '../styles/motion.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ContactDialog from '../components/ContactDialog.astro';
-import { PUBLIC_SITE, SITE_URL } from '../lib/site';
+import { PUBLIC_SITE, SITE_URL, GALLERY_INFO, ADDRESS, CITY_REGION } from '../lib/site';
 // Preload the faces used above the fold so the header doesn't reflow when fonts arrive (CLS).
 import bebas from '@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff2?url';
 import montserrat from '@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2?url';
 const preloadFonts = [bebas, montserrat];
+// Cloudflare Turnstile site key (public). Empty = no bot check on forms (see TECHNICAL_HANDOFF.md).
+const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
 
 interface Props {
   title: string;
@@ -63,7 +65,7 @@ const SECTION_CARD: Record<string, string> = {
 };
 const cardKey = ogImage ? null : (SECTION_CARD[path.replace(/\/$/, '') || '/'] ?? 'home');
 const image = ogImage ? new URL(ogImage, SITE_URL).href : `${SITE_URL}/share/site/${cardKey}.jpg`;
-const imageMeta = ogImageMeta ?? (cardKey ? { width: 1200, height: 630, alt: 'Holland Tunnel Gallery, 46 Chambers Street, Newburgh, NY' } : undefined);
+const imageMeta = ogImageMeta ?? (cardKey ? { width: 1200, height: 630, alt: `${GALLERY_INFO.name}, ${ADDRESS.streetAddress}, ${CITY_REGION}` } : undefined);
 ---
 <!doctype html>
 <html lang="en">
@@ -106,10 +108,10 @@ const imageMeta = ogImageMeta ?? (cardKey ? { width: 1200, height: 630, alt: 'Ho
     {imageMeta && <meta name="twitter:image:alt" content={imageMeta.alt} />}
     <!-- HTG monogram: SVG for modern browsers (adapts to dark tab bars), a 96 px PNG for Google's search
          results (square, multiple of 48 px), .ico for older browsers, 180 px for iPhone home screens. -->
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/brand/favicon-96.png" type="image/png" sizes="96x96" />
-    <link rel="apple-touch-icon" href="/brand/htg-mark-180.png" />
+    <link rel="icon" href="/favicon.ico?v=htg" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg?v=htg" type="image/svg+xml" />
+    <link rel="icon" href="/brand/favicon-96.png?v=htg" type="image/png" sizes="96x96" />
+    <link rel="apple-touch-icon" href="/brand/htg-mark-180.png?v=htg" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#111111" />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -139,5 +141,36 @@ const imageMeta = ogImageMeta ?? (cardKey ? { width: 1200, height: 630, alt: 'Ho
         document.querySelectorAll('[data-until]').forEach(function (el) { if (el.getAttribute('data-until') < today) el.hidden = true; });
       })();
     </script>
+    {turnstileKey && (
+      <script is:inline define:vars={{ turnstileKey }}>
+        // Cloudflare Turnstile on every form that posts to /api/forms (spam protection). Loaded only when
+        // a form is first touched, so pages stay fast; it shows a checkbox only if Cloudflare is unsure.
+        (function () {
+          var forms = document.querySelectorAll('form[action="/api/forms"]');
+          if (!forms.length) return;
+          var loaded = false;
+          function load() {
+            if (loaded) return; loaded = true;
+            forms.forEach(function (f) {
+              var box = document.createElement('div');
+              box.className = 'cf-turnstile';
+              box.setAttribute('data-sitekey', turnstileKey);
+              box.setAttribute('data-appearance', 'interaction-only');
+              box.setAttribute('data-size', 'flexible');
+              var btn = f.querySelector('button[type="submit"], .btn[type="submit"]');
+              (btn && btn.parentNode ? btn.parentNode : f).insertBefore(box, btn || null);
+              // A token works once: get a fresh one after each send (some forms send without reloading).
+              f.addEventListener('submit', function () { setTimeout(function () { if (window.turnstile) window.turnstile.reset(box); }, 1500); });
+            });
+            var s = document.createElement('script');
+            s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+            s.async = true; s.defer = true;
+            document.head.appendChild(s);
+          }
+          forms.forEach(function (f) { f.addEventListener('focusin', load, { once: true }); f.addEventListener('pointerdown', load, { once: true }); });
+          document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-contact], a[href^="mailto:"]')) load(); });
+        })();
+      </script>
+    )}
   </body>
 </html>

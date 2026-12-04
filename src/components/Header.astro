@@ -1,6 +1,6 @@
 ---
 // Status bar (hours + what's on, from the show dates) and the left-aligned masthead.
-import { NAV } from '../lib/site';
+import { NAV, ADDRESS, GALLERY_INFO, openLine } from '../lib/site';
 import HtgMark from './HtgMark.astro';
 import { onView, shortDate, longDate } from '../lib/onview';
 interface Props { active?: string }
@@ -13,7 +13,7 @@ const whatsOn = !ov ? null
 ---
 <div class="status-bar">
   <div class="status-in">
-    <p><span class="dot" aria-hidden="true"></span>Open Saturday &amp; Sunday, 1–5 pm<span class="sb-more"> · 46 Chambers Street, Newburgh</span> · Free</p>
+    <p><span class="dot" aria-hidden="true"></span>{openLine()}<span class="sb-more"> · {ADDRESS.streetAddress}, {ADDRESS.addressLocality}</span> · {GALLERY_INFO.admission}</p>
     {whatsOn && (
       <p class="sb-on" data-until={whatsOn.until}>
         {whatsOn.cta ? <>{whatsOn.text}{' · '}<a href={whatsOn.href}>{whatsOn.cta}</a></> :<a href={whatsOn.href}>{whatsOn.text}</a>}

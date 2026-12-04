@@ -6,7 +6,8 @@
 // suspended). Lead with a self-contained answer so search engines and AI assistants can quote it.
 import Base from '../layouts/Base.astro';
 import '../styles/pages.css';
-import { SITE_URL, ADDRESS } from '../lib/site';
+import { SITE_URL, ADDRESS, GALLERY_INFO, HOURS, openLine } from '../lib/site';
+import { hasOpenDays, hoursWithAppointment } from '../lib/hours';
 import { nyDateTime } from '../lib/jsonld';
 import { onView, longDate } from '../lib/onview';
 
@@ -17,10 +18,10 @@ const url = `${SITE_URL}/art-in-newburgh`;
 
 const GALLERIES = [
   {
-    name: 'Holland Tunnel Gallery',
+    name: GALLERY_INFO.name,
     href: '/',
-    address: '46 Chambers Street',
-    hours: 'Saturday & Sunday, 1–5 pm, and by appointment. Free.',
+    address: ADDRESS.streetAddress,
+    hours: `${hasOpenDays(HOURS) ? hoursWithAppointment(HOURS) : openLine()}. ${GALLERY_INFO.admission}.`,
     text: 'A contemporary art gallery, music room and film club in an 1860 warehouse in the Historic District, founded in 1997 by Dutch artist Paulien Lethen in a Brooklyn garden shed. New shows every few weeks, concerts on the baby grand and a monthly Cinema Club.',
     ours: true,
   },
@@ -186,7 +187,7 @@ const jsonld = {
       <p class="eyebrow orange">A weekend afternoon</p>
       <h2>A simple gallery walk</h2>
       <ol class="guide-walk">
-        <li><b>1 pm · Holland Tunnel Gallery</b>, 46 Chambers Street. See the current show, the baby grand and the garden.</li>
+        <li><b>1 pm · {GALLERY_INFO.name}</b>, {ADDRESS.streetAddress}. See the current show, the baby grand and the garden.</li>
         <li><b>Ann Street Gallery</b>, 104 Ann Street, a few blocks away, open the same weekend afternoon hours.</li>
         <li><b>Bank Art Gallery</b>, 94 Broadway, in the old bank building.</li>
         <li><b>Washington's Headquarters</b>, 84 Liberty Street, for the river view and the grounds (check seasonal hours).</li>

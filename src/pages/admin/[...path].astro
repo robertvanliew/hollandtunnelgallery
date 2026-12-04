@@ -1,0 +1,90 @@
+---
+// The admin panel: one page for every /admin address. The server checks the sign-in before anything is
+// sent; the screens themselves are drawn by src/admin/client/app.ts.
+import '@fontsource/bebas-neue/latin-400.css';
+import '@fontsource-variable/montserrat/wght.css';
+import '../../admin/client/admin.css';
+import HtgMark from '../../components/HtgMark.astro';
+import { passwordEnabled, userFromCookie } from '../../admin/server/auth';
+
+export const prerender = false;
+
+const path = (Astro.params.path ?? '').replace(/\/$/, '');
+const isLogin = path === 'login';
+let user = null;
+let dbError = '';
+try {
+  user = await userFromCookie(Astro.cookies);
+} catch (e) {
+  console.error('[admin] database', e);
+  dbError = 'The admin panel cannot reach its database right now. Please try again in a minute.';
+}
+if (!user && !isLogin && !dbError) return Astro.redirect('/admin/login', 302);
+if (user && isLogin && !Astro.url.searchParams.get('token')) return Astro.redirect('/admin', 302);
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+Astro.response.headers.set('Cache-Control', 'no-store');
+Astro.response.headers.set('X-Frame-Options', 'DENY');
+Astro.response.headers.set('Referrer-Policy', 'same-origin');
+const boot = { user, view: isLogin ? 'login' : 'app', password: passwordEnabled() };
+const NAV = [
+  ['/admin', 'Home', 'home'],
+  ['/admin/website', 'Website', 'website'],
+  ['/admin/newsletter', 'Newsletter', 'newsletter'],
+  ['/admin/mailing-list', 'Mailing list', 'mailing'],
+  ['/admin/inquiries', 'Inquiries', 'inquiries'],
+  ['/admin/settings', 'Settings', 'settings'],
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#111111" />
+    <link rel="icon" href="/favicon.ico?v=htg" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg?v=htg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/brand/htg-mark-180.png?v=htg" />
+    <title>{isLogin ? 'Sign in' : 'Admin'} · Holland Tunnel Gallery</title>
+  </head>
+  <body class={isLogin ? 'is-login' : ''}>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <a class="top-brand" href={user ? '/admin' : '/'}>
+        <HtgMark size={40} />
+        <span><b>Holland Tunnel Gallery</b><span class="top-sub">Website admin</span></span>
+      </a>
+      {user && (
+        <div class="top-right">
+          <a class="top-site" href="/" target="_blank" rel="noopener">View website ↗</a>
+          <button type="button" class="top-menu" aria-expanded="false" aria-controls="side">Menu</button>
+        </div>
+      )}
+    </header>
+    {dbError ? (
+      <main id="main" class="login"><div class="card"><h1>Not available</h1><p>{dbError}</p></div></main>
+    ) : isLogin ? (
+      <main id="main" class="login" data-view="login"></main>
+    ) : (
+      <div class="layout">
+        <nav id="side" class="side" aria-label="Admin">
+          <ul>
+            {NAV.filter(([, , key]) => key !== 'settings' || user!.role === 'owner').map(([href, label, key]) => (
+              <li><a href={href} data-nav={key}><span class="nav-dot" aria-hidden="true"></span>{label}<span class="nav-badge" data-badge={key} hidden></span></a></li>
+            ))}
+          </ul>
+          <div class="side-foot">
+            <p class="side-user">{user!.name || user!.email}<span>{user!.role === 'owner' ? 'Owner' : 'Editor'}</span></p>
+            <button type="button" class="link" data-signout>Sign out</button>
+          </div>
+        </nav>
+        <main id="main" class="main" tabindex="-1"><p class="loading">Loading…</p></main>
+      </div>
+    )}
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <script type="application/json" id="boot" set:html={JSON.stringify(boot).replace(/</g, '\\u003c')} />
+    <script>
+      import '../../admin/client/app.ts';
+    </script>
+  </body>
+</html>

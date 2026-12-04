@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import satori from 'satori';
 import sharp from 'sharp';
 import { heroImage, htgYears, initials, rolesLine, type Archive, type Person } from './people';
+import { ADDRESS, CITY_REGION, GALLERY_INFO, openLine } from './site';
 
 const require = createRequire(import.meta.url);
 const C = { orange: '#E75D18', orangeLight: '#F16F1E', ink: '#111111', text: '#474343', muted: '#7C6E6E', paper: '#FAF8F6', white: '#FFFFFF' };
@@ -103,7 +104,7 @@ export async function storyCard(p: Person, a: Archive) {
       h('div', { fontFamily: 'Bebas', fontSize: nameSize(p.name, 920, 170), lineHeight: 0.9, color: C.orange, marginTop: 18, textAlign: 'center', justifyContent: 'center' }, p.name),
       h('div', { fontFamily: 'Bebas', fontSize: 40, letterSpacing: 2, color: C.ink, marginTop: 14, textAlign: 'center', justifyContent: 'center' }, rolesLine(p).split(' · ').slice(0, 3).join(' · '))),
     h('div', { position: 'absolute', bottom: 0, left: 0, width: 1080, height: 200, background: C.ink, flexDirection: 'column', alignItems: 'center', justifyContent: 'center' },
-      h('div', { fontFamily: 'Montserrat', fontWeight: 500, fontSize: 26, color: '#D9D5D2' }, 'Artists & Musicians · 46 Chambers Street, Newburgh'),
+      h('div', { fontFamily: 'Montserrat', fontWeight: 500, fontSize: 26, color: '#D9D5D2' }, `Artists & Musicians · ${ADDRESS.streetAddress}, ${ADDRESS.addressLocality}`),
       h('div', { fontFamily: 'Montserrat', fontWeight: 600, fontSize: urlSize(p, 960, 36), color: C.orangeLight, marginTop: 10, whiteSpace: 'nowrap' }, urlText(p))));
   return render(tree, 1080, 1920);
 }
@@ -127,7 +128,7 @@ export interface SiteCard {
 }
 
 export const SITE_CARDS: Record<string, SiteCard> = {
-  home: { title: 'Art, music & film', sub: 'Open Saturday & Sunday, 1–5 pm · Free', photo: 'src/assets/home/46-chambers-street-front.jpg' },
+  home: { title: 'Art, music & film', sub: `${openLine()} · ${GALLERY_INFO.admission}`, photo: 'src/assets/home/46-chambers-street-front.jpg' },
   about: { title: 'Since 1997', sub: 'From a Brooklyn garden shed to Newburgh', photo: 'src/assets/home/46-chambers-street-hallway.jpg' },
   exhibitions: { title: 'Exhibitions', sub: 'New shows by Hudson Valley & international artists', photo: 'src/assets/shows/alone-together-2026-0272.jpg' },
   events: { title: 'Music & events', sub: 'Concerts, performance & Cinema Club', photo: 'src/assets/shows/alone-together-2026-0466.jpg' },
@@ -159,6 +160,6 @@ export async function siteCard(key: string) {
       h('div', { fontFamily: 'Bebas', fontSize: titleSize, lineHeight: 0.92, color: C.white }, c.title),
       h('div', { fontFamily: 'Montserrat', fontWeight: 500, fontSize: 24, lineHeight: 1.35, color: '#D9D5D2', marginTop: 16, maxWidth: W - PW - 112 }, c.sub)),
     h('div', { fontFamily: 'Montserrat', fontWeight: 600, fontSize: 19, letterSpacing: 1, color: '#BDB5B1', borderTop: '2px solid #3A3636', paddingTop: 16 },
-      '46 Chambers Street, Newburgh, NY · Since 1997'));
+      `${ADDRESS.streetAddress}, ${CITY_REGION} · Since 1997`));
   return render(h('div', { width: W, height: H, flexDirection: 'row' }, panel, img(pic, PW, H)), W, H);
 }

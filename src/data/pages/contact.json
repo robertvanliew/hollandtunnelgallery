@@ -1,0 +1,16 @@
+{
+  "topics": {
+    "general": { "title": "Get in touch", "intro": "Questions about the gallery, a show or an event? Send Paulien a note." },
+    "visit": { "title": "Plan a visit", "intro": "Tell us when you’d like to come." },
+    "rent": { "title": "Renting the studio", "intro": "Ask about dates and rates for the upstairs studio, by the hour or by the month." },
+    "exhibitions": { "title": "Exhibitions", "intro": "Questions about a show, a work on view, or proposing an exhibition." },
+    "events": { "title": "Events & music", "intro": "Questions about concerts, Cinema Club or music nights, or playing at the gallery." },
+    "artists": { "title": "Artists & Musicians", "intro": "Questions or corrections about the artist and musician profiles." },
+    "schools": { "title": "School visits", "intro": "Questions about bringing a class? The full booking form is on this page; quick questions are welcome here." },
+    "archive": { "title": "Add me to the archive", "intro": "Showed or played at Holland Tunnel since 1997? Tell us about it and we’ll add your profile." }
+  },
+  "thanks": {
+    "title": "Thank you",
+    "message": "Your message is on its way. Paulien reads every one and will reply by email."
+  }
+}

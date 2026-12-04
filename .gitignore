@@ -25,3 +25,6 @@ pnpm-debug.log*
 
 # vercel
 .vercel/
+
+# Admin panel local data (test database, outbox, backups)
+.admin-data/

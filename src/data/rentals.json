@@ -1,0 +1,30 @@
+{
+  "spaces": [
+    {
+      "name": "The Studio",
+      "description": "An open room with wide wooden floorboards, timber posts and beams, exposed brick, track lighting and big windows on two sides. You come in through a solid sliding barn door, one flight up from Chambers Street.",
+      "rates": "",
+      "included": [
+        "900 sq ft open floor",
+        "Tall ceilings with track lighting",
+        "Wide wooden floorboards",
+        "Large windows on two sides",
+        "Sliding barn-door entrance",
+        "Shared bathroom",
+        "Shared yard",
+        "Newburgh Historic District location"
+      ],
+      "photos": [
+        { "src": "rent/room-beams.jpg", "alt": "The studio: wide wooden floorboards, a timber post and beam, and windows along the wall", "size": "wide tall" },
+        { "src": "rent/building-front.jpg", "alt": "46 Chambers Street: the 1860 red brick warehouse with its black garage door and arched doorways", "size": "tall" },
+        { "src": "rent/stairs.jpg", "alt": "The black steel staircase up to the second-floor studio", "size": "tall" },
+        { "src": "rent/room-brick-wall.jpg", "alt": "The studio toward the exposed brick wall at the far end", "size": "tall" },
+        { "src": "rent/room-doorway.jpg", "alt": "An arched brick doorway opening into the studio", "size": "tall" },
+        { "src": "rent/room-length.jpg", "alt": "The full length of the studio, with track lighting along the ceiling", "size": "wide" },
+        { "src": "rent/building-doors.jpg", "alt": "The black garage door and gated entrance of 46 Chambers Street", "size": "wide" },
+        { "src": "rent/room-wide.jpg", "alt": "The studio in daylight, with windows on two sides", "size": "wide" },
+        { "src": "rent/building-street.jpg", "alt": "Chambers Street outside the building, in Newburgh's Historic District", "size": "wide" }
+      ]
+    }
+  ]
+}

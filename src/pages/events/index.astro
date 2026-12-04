@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import { loadArchive, surname } from '../../lib/people';
 import { breadcrumbs } from '../../lib/jsonld';
+import { ADDRESS, CITY_REGION } from '../../lib/site';
 import '../../styles/artists.css';
 
 const a = await loadArchive();
@@ -11,7 +12,7 @@ const who = (id: string) =>
 ---
 <Base
   title="Events: Music, Performance & Film | Holland Tunnel Gallery, Newburgh NY"
-  description="Concerts, performances, Cinema Club screenings and music nights at Holland Tunnel Gallery, 46 Chambers Street, Newburgh, NY."
+  description={`Concerts, performances, Cinema Club screenings and music nights at Holland Tunnel Gallery, ${ADDRESS.streetAddress}, ${CITY_REGION}.`}
   path="/events"
   active="events"
   jsonld={{ '@context': 'https://schema.org', ...breadcrumbs([['Home', '/'], ['Events', '/events']]) }}

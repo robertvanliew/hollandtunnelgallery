@@ -1,0 +1,25 @@
+{
+  "name": "Holland Tunnel Gallery",
+  "email": "info@hollandtunnelgallery.com",
+  "phone": "(347) 743-4755",
+  "address": {
+    "street": "46 Chambers Street",
+    "city": "Newburgh",
+    "region": "NY",
+    "postalCode": "12550",
+    "country": "US"
+  },
+  "area": "Historic District, between Broadway and First Street",
+  "hours": {
+    "days": {
+      "saturday": { "opens": "13:00", "closes": "17:00" },
+      "sunday": { "opens": "13:00", "closes": "17:00" }
+    },
+    "byAppointment": true
+  },
+  "admission": "Free",
+  "social": [
+    { "label": "Instagram", "url": "https://www.instagram.com/hollandtunnelnewburgh/", "handle": "@hollandtunnelnewburgh" }
+  ],
+  "footerNote": "Founded in Williamsburg, Brooklyn, 1997.\nIn Newburgh since 2018."
+}

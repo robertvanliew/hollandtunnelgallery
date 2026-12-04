@@ -1,18 +1,21 @@
 ---
-import { EMAIL, PHONE, PHONE_TEL, PUBLIC_SITE } from '../lib/site';
+import { EMAIL, PHONE, PHONE_TEL, PUBLIC_SITE, ADDRESS, CITY_LINE, GALLERY_INFO, HOURS, SOCIAL } from '../lib/site';
+import { hasOpenDays, hoursText } from '../lib/hours';
 import HtgMark from './HtgMark.astro';
+// The footer note's lines ("Founded in …", "In Newburgh since …"), one per line in gallery.json.
+const noteLines = GALLERY_INFO.footerNote.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
 ---
 <footer class="site-foot">
   <div class="foot-grid">
     <a class="foot-logo" href="/" aria-label="Holland Tunnel Gallery, home"><HtgMark size={84} /></a>
     <div>
-      <p class="foot-mark">Holland Tunnel Gallery</p>
-      <p>46 Chambers Street<br />Newburgh, NY 12550</p>
-      <p style="margin-top:10px">Founded in Williamsburg, Brooklyn, 1997.<br />In Newburgh since 2018.</p>
+      <p class="foot-mark">{GALLERY_INFO.name}</p>
+      <p>{ADDRESS.streetAddress}<br />{CITY_LINE}</p>
+      {noteLines.length > 0 && <p style="margin-top:10px">{noteLines.map((l, i) => <>{i > 0 && <br />}{l}</>)}</p>}
     </div>
     <div>
       <p class="foot-h">Gallery hours</p>
-      <p>Saturday &amp; Sunday, 1–5 pm<br />and by appointment</p>
+      <p>{hasOpenDays(HOURS) ? <>{hoursText(HOURS)}{HOURS.byAppointment && <><br />and by appointment</>}</> : (HOURS.byAppointment ? 'By appointment' : 'Closed')}</p>
       <p style="margin-top:10px"><a href={`mailto:${EMAIL}`}>{EMAIL}</a><br /><a href={`tel:${PHONE_TEL}`}>{PHONE}</a></p>
     </div>
     <div>
@@ -25,7 +28,7 @@ import HtgMark from './HtgMark.astro';
         <li><a href="/shop">Shop</a></li>
         <li><a href="/art-in-newburgh">Art in Newburgh</a></li>
         <li><a href="/about">About</a></li>
-        <li><a href="https://www.instagram.com/hollandtunnelnewburgh/">Instagram</a></li>
+        {SOCIAL.map((s) => <li><a href={s.url}>{s.label}</a></li>)}
       </ul>
     </div>
     <form class="foot-news" name="newsletter" method="POST" action="/api/forms">
@@ -39,7 +42,7 @@ import HtgMark from './HtgMark.astro';
     </form>
   </div>
   <div class="foot-note">
-    <p>© {new Date().getFullYear()} Holland Tunnel Gallery</p>
+    <p>© {new Date().getFullYear()} {GALLERY_INFO.name}</p>
     <p>Website design, development &amp; SEO by <a href="https://www.robertvanliew.com/" rel="noopener" target="_blank">Robert Van Liew</a></p>
     {!PUBLIC_SITE && <p>Concept preview. Not a public page.</p>}
   </div>

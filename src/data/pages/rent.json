@@ -1,0 +1,52 @@
+{
+  "meta": {
+    "title": "Studio for Rent by the Hour or Month · Newburgh, NY",
+    "description": "Rent a 900 sq ft art studio in an 1860 warehouse in Newburgh's Historic District: wood floors, tall ceilings, big windows. By the hour for workshops, rehearsals, shoots and meetings, or by the month as your own studio."
+  },
+  "hero": {
+    "kicker": "Rent the studio · Newburgh Historic District",
+    "heading": "A studio,",
+    "headingAccent": "by the hour or month",
+    "lede": "900 sq ft of light, wood floors and tall ceilings on the second floor of an 1860 warehouse at 46 Chambers Street, home of Holland Tunnel Gallery.",
+    "image": { "src": "rent/room-windows.jpg", "alt": "The studio at 46 Chambers Street: an open room with wide wooden floorboards, timber posts and beams, and tall windows" }
+  },
+  "specs": [
+    { "value": "900 sq ft", "text": "open floor on the second floor" },
+    { "value": "Hourly", "text": "workshops, rehearsals, shoots, meetings" },
+    { "value": "Monthly", "text": "your own studio, heat & electricity included" },
+    { "value": "1860", "text": "historic warehouse building" }
+  ],
+  "space": {
+    "label": "The space",
+    "heading": "Light, wood and brick"
+  },
+  "terms": {
+    "label": "Two ways to rent",
+    "heading": "By the hour, or by the month",
+    "items": [
+      { "title": "By the hour", "text": "Book the studio for a workshop, class, rehearsal, meeting, small gathering, or a photo or film shoot. Tell us your date and how long you need it, and we'll send availability and rates." },
+      { "title": "By the month", "text": "Make it your own private studio on a monthly lease, with heat and electricity included. For work and creative use only: the studio is not for residential use." },
+      { "title": "Among artists", "text": "The building houses several multimedia artists, with Holland Tunnel Gallery downstairs: exhibitions, music nights and film screenings every weekend." }
+    ]
+  },
+  "uses": {
+    "label": "Made for",
+    "heading": "Making, meeting, gathering",
+    "items": [
+      { "title": "Workshops & classes", "text": "Painting, drawing, movement, writing: room for a group to spread out." },
+      { "title": "Rehearsals", "text": "Music, dance and theater, with space to move." },
+      { "title": "Photo & film", "text": "Daylight from two sides, wood floors, brick and beams." },
+      { "title": "Meetings", "text": "Offsites and team days somewhere inspiring." },
+      { "title": "Your studio", "text": "A monthly workspace in a building full of artists." }
+    ]
+  },
+  "photos": {
+    "label": "The studio",
+    "heading": "Inside and out"
+  },
+  "inquire": {
+    "label": "Inquire",
+    "heading": "Check availability",
+    "lede": "Tell us how you'd like to use the studio. Paulien will reply personally with availability and rates."
+  }
+}

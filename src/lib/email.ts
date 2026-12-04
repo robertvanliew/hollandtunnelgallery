@@ -13,8 +13,12 @@ const PAPER = '#FAF8F6';
 const LABEL = '#5E5555';
 const BORDER = '#E4DEDA';
 const SANS = "'Helvetica Neue', Helvetica, Arial, sans-serif";
-const MAPS = 'https://www.google.com/maps/search/?api=1&query=Holland+Tunnel+Gallery+46+Chambers+Street+Newburgh+NY';
-const INFO = 'info@hollandtunnelgallery.com';
+import { ADDRESS, ADDRESS_LINE, ADMISSION_LOWER, CITY_REGION, EMAIL, GALLERY_INFO, openLine } from './site';
+
+// Gallery name, address, hours and email come from src/data/gallery.json (via ./site).
+const STREET_CITY = `${ADDRESS.streetAddress}, ${CITY_REGION}`; // "46 Chambers Street, Newburgh, NY"
+const MAPS = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${GALLERY_INFO.name} ${ADDRESS.streetAddress} ${ADDRESS.addressLocality} ${ADDRESS.addressRegion}`).replace(/%20/g, '+')}`;
+const INFO = EMAIL;
 
 export type Row = [label: string, value: string];
 
@@ -108,7 +112,7 @@ const rowsTable = (rows: { label: string; text?: string; html?: string }[], top 
 const para = (html: string, top = 14) => `
       <p style="margin:${top}px 0 0;${P(16, 25, `color:${INK};`)}">${html}</p>`;
 
-const footerAddress = `Holland Tunnel Gallery · founded by Paulien Lethen · ${link(MAPS, '46 Chambers Street, Newburgh, NY 12550', LABEL)}`;
+const footerAddress = `${esc(GALLERY_INFO.name)} · founded by Paulien Lethen · ${link(MAPS, esc(ADDRESS_LINE), LABEL)}`;
 
 // ---- to the gallery: one email per form submission ---------------------------------------------------
 
@@ -226,7 +230,7 @@ export function renderConfirmation(c: ConfirmParts): { subject: string; html: st
       ${o ? rowsTable(orderRows) : ''}
       ${button(c.origin + copy.cta[1], copy.cta[0])}
       ${rowsTable([
-        { label: 'Visit', html: `Open Saturday &amp; Sunday, 1–5 pm · free<br>${link(MAPS, '46 Chambers Street, Newburgh, NY')}` },
+        { label: 'Visit', html: `${esc(openLine())} · ${esc(ADMISSION_LOWER)}<br>${link(MAPS, esc(STREET_CITY))}` },
         { label: 'Questions', html: `Reply to this email, or write to ${link(`mailto:${INFO}`, INFO)}` },
       ], 26)}`;
 
@@ -245,7 +249,7 @@ export function renderConfirmation(c: ConfirmParts): { subject: string; html: st
     hi,
     copy.body,
     ...(o ? [orderRows.map((r) => `${r.label}: ${r.text}`).join('\n')] : []),
-    'Visit: open Saturday & Sunday, 1–5 pm, free. 46 Chambers Street, Newburgh, NY',
+    `Visit: ${openLine().replace(/^Open/, 'open')}, ${ADMISSION_LOWER}. ${STREET_CITY}`,
     `Questions: reply to this email, or write to ${INFO}`,
     'Holland Tunnel Gallery',
     notYou,

@@ -6,6 +6,31 @@ import { Resend } from 'resend';
 import { EMAIL, PUBLIC_SITE } from '../../lib/site';
 import { getProduct, money, MAX_QTY } from '../../lib/shop';
 import { renderConfirmation, renderEmail, type ConfirmParts, type Row } from '../../lib/email';
+// Admin panel: every submission is also stored for the Inquiries screen, and newsletter signups join the
+// mailing list. Both are best effort, so a database problem never stops the email to the gallery.
+import { storeInquiry, notifyAddresses } from '../../admin/server/inquiries';
+import { fromSignupForm } from '../../admin/server/subscribers';
+import { env } from '../../admin/server/env';
+
+const hasDb = () => !!env("DATABASE_URL") || !process.env.VERCEL;
+
+/** Cloudflare Turnstile (free bot check). Only enforced when TURNSTILE_SECRET_KEY is set. A network
+ *  failure lets the message through rather than lose it. */
+async function turnstileOk(form: FormData, ip: string) {
+  const secret = env('TURNSTILE_SECRET_KEY');
+  if (!secret) return true;
+  const token = String(form.get('cf-turnstile-response') ?? '');
+  if (!token) return false;
+  try {
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      body: new URLSearchParams({ secret, response: token, remoteip: ip }),
+    });
+    return ((await r.json()) as { success: boolean }).success;
+  } catch {
+    return true;
+  }
+}
 
 export const prerender = false;
 
@@ -107,7 +132,7 @@ const orderRef = () => {
   return `HT-${d}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
 };
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, clientAddress }) => {
   let form: FormData;
   try {
     form = await request.formData();
@@ -118,6 +143,9 @@ export const POST: APIRoute = async ({ request }) => {
   const spec = FORMS[name];
   if (!spec) return new Response('Unknown form.', { status: 400 });
   if (text(form, 'company')) return back(request, '/thanks'); // honeypot: quietly drop bots
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0].trim() || clientAddress || '';
+  if (!(await turnstileOk(form, ip)))
+    return new Response('Please complete the quick check that you are not a robot, then send again.', { status: 403 });
 
   const missing = spec.required.filter((k) => !text(form, k));
   const email = text(form, 'email');
@@ -196,6 +224,16 @@ export const POST: APIRoute = async ({ request }) => {
     reply: { email, name: who, subject: `Re: ${subject}` },
   });
 
+  // Keep a copy for the admin panel's Inquiries (everything except newsletter signups).
+  if (name !== 'newsletter' && hasDb())
+    await storeInquiry({
+      type: name, name: text(form, 'name'), email, phone: text(form, 'phone'), subject,
+      message: text(form, 'message') || text(form, 'note') || text(form, 'bio') || text(form, 'history'),
+      fields: rows.filter(([, v]) => v) as [string, string][],
+    });
+  if (name === 'newsletter' && hasDb()) await fromSignupForm(email, false).catch((e) => console.error('[forms] signup not saved', e));
+  const extra = name !== 'newsletter' && hasDb() ? await notifyAddresses().catch(() => []) : [];
+
   if (!RESEND_API_KEY) {
     // Private demo without email configured: accept and log so the flow can be tried end to end.
     if (!PUBLIC_SITE) {
@@ -208,7 +246,7 @@ export const POST: APIRoute = async ({ request }) => {
   const resend = new Resend(RESEND_API_KEY);
   const { error } = await resend.emails.send({
     from: FORMS_FROM,
-    to: FORMS_TO,
+    to: [FORMS_TO, ...extra.filter((e) => e !== FORMS_TO)],
     replyTo: email,
     subject,
     text: `${body}\n\n(Sent from the ${name} form on hollandtunnelgallery.com)`,

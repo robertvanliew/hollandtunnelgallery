@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/components/Lightbox.astro"
+        ],
+        "createdAt": "2026-12-03T18:50:03.862Z",
+        "reason": "Claude triage: lightbox <img> inside a closed <dialog>; its src is set by script when a photo is opened, so it never renders empty"
+      }
+    ]
+  }
+}

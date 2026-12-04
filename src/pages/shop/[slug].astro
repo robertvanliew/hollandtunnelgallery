@@ -5,7 +5,7 @@ import Base from '../../layouts/Base.astro';
 import '../../styles/shop.css';
 import { Picture, getImage } from 'astro:assets';
 import { PRODUCTS, getProduct, money, MAX_QTY } from '../../lib/shop';
-import { SITE_URL } from '../../lib/site';
+import { SITE_URL, ADDRESS, CITY_REGION } from '../../lib/site';
 
 export function getStaticPaths() {
   return PRODUCTS.map((p) => ({ params: { slug: p.slug } }));
@@ -45,7 +45,7 @@ const jsonld = {
 ---
 <Base
   title={`${p.title} | Holland Tunnel Gallery Shop`.length <= 62 ? `${p.title} | Holland Tunnel Gallery Shop` : `${p.title} | Holland Tunnel Gallery`}
-  description={`${p.summary} ${money(p.price)}. Ships within the USA, or pick up at Holland Tunnel Gallery, 46 Chambers Street, Newburgh, NY.`}
+  description={`${p.summary} ${money(p.price)}. Ships within the USA, or pick up at Holland Tunnel Gallery, ${ADDRESS.streetAddress}, ${CITY_REGION}.`}
   path={`/shop/${p.slug}`}
   active="shop"
   jsonld={jsonld}

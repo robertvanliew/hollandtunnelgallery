@@ -3,18 +3,27 @@
 // app, with a form suited to where the visitor is: a link's own data-contact wins, then the nearest
 // [data-contact] section, then the page's section of the site. Without JS the links stay mailto links.
 // Submissions go to /api/forms (form-name "contact") and are emailed to the gallery inbox.
-import { EMAIL } from '../lib/site';
+import { EMAIL, GALLERY_INFO, openLine, AND_BY_APPOINTMENT } from '../lib/site';
+import { hasOpenDays } from '../lib/hours';
+import contact from '../data/pages/contact.json';
+
+// Headings and intros come from src/data/pages/contact.json (admin panel: "Contact form texts"); the
+// "Plan a visit" intro starts with the opening hours from gallery.json. The topic keys and which
+// optional fields each topic shows stay here, in code.
+const T = contact.topics;
+const visitHours = hasOpenDays(GALLERY_INFO.hours) ? `${openLine()}${AND_BY_APPOINTMENT}.` : `${openLine()}.`;
+const visitIntro = [visitHours, T.visit.intro].filter(Boolean).join(' ');
 
 /** Each topic: heading, intro, and which optional fields to show. */
 const TOPICS = {
-  general: { title: 'Get in touch', intro: 'Questions about the gallery, a show or an event? Send Paulien a note.', fields: [] },
-  visit: { title: 'Plan a visit', intro: 'Open Saturday & Sunday, 1–5 pm, and by appointment. Tell us when you’d like to come.', fields: ['date', 'guests'] },
-  rent: { title: 'Renting the studio', intro: 'Ask about dates and rates for the upstairs studio, by the hour or by the month.', fields: ['date', 'guests', 'phone'] },
-  exhibitions: { title: 'Exhibitions', intro: 'Questions about a show, a work on view, or proposing an exhibition.', fields: [] },
-  events: { title: 'Events & music', intro: 'Questions about concerts, Cinema Club or music nights, or playing at the gallery.', fields: [] },
-  artists: { title: 'Artists & Musicians', intro: 'Questions or corrections about the artist and musician profiles.', fields: ['website'] },
-  schools: { title: 'School visits', intro: 'Questions about bringing a class? The full booking form is on this page; quick questions are welcome here.', fields: ['school', 'grades', 'students'] },
-  archive: { title: 'Add me to the archive', intro: 'Showed or played at Holland Tunnel since 1997? Tell us about it and we’ll add your profile.', fields: ['discipline', 'history', 'website'] },
+  general: { title: T.general.title, intro: T.general.intro, fields: [] },
+  visit: { title: T.visit.title, intro: visitIntro, fields: ['date', 'guests'] },
+  rent: { title: T.rent.title, intro: T.rent.intro, fields: ['date', 'guests', 'phone'] },
+  exhibitions: { title: T.exhibitions.title, intro: T.exhibitions.intro, fields: [] },
+  events: { title: T.events.title, intro: T.events.intro, fields: [] },
+  artists: { title: T.artists.title, intro: T.artists.intro, fields: ['website'] },
+  schools: { title: T.schools.title, intro: T.schools.intro, fields: ['school', 'grades', 'students'] },
+  archive: { title: T.archive.title, intro: T.archive.intro, fields: ['discipline', 'history', 'website'] },
 } as const;
 ---
 <dialog class="cd" id="contact-dialog" aria-labelledby="cd-title" data-topics={JSON.stringify(TOPICS)}>
@@ -24,8 +33,8 @@ const TOPICS = {
     <input type="hidden" name="page" value="" />
     <p class="cd-hp"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off" /></label></p>
     <button type="button" class="cd-close" aria-label="Close" data-close>×</button>
-    <p class="cd-kicker">Holland Tunnel Gallery</p>
-    <h2 class="cd-title" id="cd-title">Get in touch</h2>
+    <p class="cd-kicker">{GALLERY_INFO.name}</p>
+    <h2 class="cd-title" id="cd-title">{T.general.title}</h2>
     <p class="cd-intro"></p>
     <div class="cd-grid">
       <div><label for="cd-name">Name</label><input id="cd-name" name="name" required autocomplete="name" /></div>
@@ -56,9 +65,9 @@ const TOPICS = {
   </form>
   <div class="cd-done" hidden>
     <button type="button" class="cd-close" aria-label="Close" data-close>×</button>
-    <p class="cd-kicker">Holland Tunnel Gallery</p>
-    <h2 class="cd-title">Thank you</h2>
-    <p class="cd-intro">Your message is on its way. Paulien reads every one and will reply by email.</p>
+    <p class="cd-kicker">{GALLERY_INFO.name}</p>
+    <h2 class="cd-title">{contact.thanks.title}</h2>
+    <p class="cd-intro">{contact.thanks.message}</p>
     <button type="button" class="cd-send" data-close>Close</button>
   </div>
 </dialog>
@@ -131,7 +140,8 @@ const TOPICS = {
         done.hidden = false;
         done.querySelector<HTMLButtonElement>('.cd-send')!.focus();
       } catch (err) {
-        status.textContent = `${(err as Error).message} You can also write to info@hollandtunnelgallery.com.`;
+        const addr = dlg.querySelector('.cd-addr')?.textContent ?? '';
+        status.textContent = `${(err as Error).message} You can also write to ${addr}.`;
       } finally {
         send.disabled = false;
       }

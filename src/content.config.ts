@@ -37,6 +37,13 @@ const shows = defineCollection({
       statements: z.array(z.object({ by: z.string(), title: z.string().optional(), paragraphs: z.array(z.string()) })).optional(),
       // Reviews and articles about the show.
       press: z.array(z.object({ title: z.string(), outlet: z.string(), url: z.string().url() })).optional(),
+      // Added by the admin panel; all optional, so older files stay valid.
+      pressRelease: z.string().regex(/^\/press\/[\w.-]+\.pdf$/).optional(), // a PDF in public/press
+      startTime: z.string().regex(/^\d{2}:\d{2}$/).optional(), // events: 24-hour start time
+      endTime: z.string().regex(/^\d{2}:\d{2}$/).optional(),
+      performers: z.array(z.string()).optional(), // events: names as on the poster
+      donation: z.string().optional(), // events: suggested donation, e.g. "$10"
+      ticketUrl: z.string().url().optional(), // events: ticket or RSVP link
     }),
 });
 

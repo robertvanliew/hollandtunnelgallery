@@ -5,7 +5,7 @@
 import Base from '../../../layouts/Base.astro';
 import '../../../styles/pages.css';
 import { breadcrumbs } from '../../../lib/jsonld';
-import { EMAIL, SITE_URL } from '../../../lib/site';
+import { EMAIL, SITE_URL, GALLERY_INFO, ADDRESS_LINE } from '../../../lib/site';
 
 const jsonld = {
   '@context': 'https://schema.org',
@@ -144,7 +144,7 @@ const jsonld = {
       </section>
 
       <footer class="lesson-foot">
-        <p>Holland Tunnel Gallery · 46 Chambers Street, Newburgh, NY 12550 · {EMAIL}</p>
+        <p>{GALLERY_INFO.name} · {ADDRESS_LINE} · {EMAIL}</p>
         <p><a class="btn" href="/schools#book">Plan a class visit</a></p>
       </footer>
     </div>

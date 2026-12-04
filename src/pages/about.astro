@@ -4,9 +4,19 @@ import Base from '../layouts/Base.astro';
 import '../styles/pages.css';
 import { onView, longDate } from '../lib/onview';
 import { Picture } from 'astro:assets';
-import paros1 from '../assets/history/paros-house-1.jpg';
-import paros3 from '../assets/history/paros-house-3.jpg';
+// Texts and pictures: src/data/pages/about.json (admin panel: "About page"). Address, hours and social
+// links: src/data/gallery.json. The "Is it still open?" answer is written from the hours and the show data.
+import about from '../data/pages/about.json';
+import { asset, publicImageSize } from '../lib/assets';
+import { ADDRESS, CITY_REGION, GALLERY_INFO, HOURS, SOCIAL_URLS, AND_BY_APPOINTMENT, hoursPlain } from '../lib/site';
+import { hasOpenDays } from '../lib/hours';
 const ov = await onView();
+const hoursNote = hasOpenDays(HOURS) ? `It's open ${hoursPlain(HOURS)}${AND_BY_APPOINTMENT}.` : HOURS.byAppointment ? "It's open by appointment." : '';
+const openAnswer = hasOpenDays(HOURS)
+  ? `Yes. ${GALLERY_INFO.name} is open ${hoursPlain(HOURS)}${AND_BY_APPOINTMENT}, at ${ADDRESS.streetAddress} in ${CITY_REGION}.`
+  : `Yes. ${GALLERY_INFO.name} is open${HOURS.byAppointment ? ' by appointment' : ''} at ${ADDRESS.streetAddress} in ${CITY_REGION}.`;
+const founderImg = about.founder.image?.src ? asset(about.founder.image.src) : null;
+const founderSize = typeof founderImg === 'string' ? await publicImageSize(founderImg) : null;
 const jsonld = {
   "@context": "https://schema.org",
   "@graph": [
@@ -20,24 +30,17 @@ const jsonld = {
     {
       "@type": "ArtGallery",
       "@id": "https://www.hollandtunnelgallery.com/#gallery",
-      "name": "Holland Tunnel Gallery",
+      "name": GALLERY_INFO.name,
       "foundingDate": "1997-11",
       "foundingLocation": "Williamsburg, Brooklyn, New York",
       "founder": {
         "@id": "https://www.hollandtunnelgallery.com/about#paulien"
       },
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "46 Chambers Street",
-        "addressLocality": "Newburgh",
-        "addressRegion": "NY",
-        "postalCode": "12550",
-        "addressCountry": "US"
-      },
+      "address": ADDRESS,
       "sameAs": [
         "https://en.wikipedia.org/wiki/Holland_Tunnel_Gallery",
         "https://www.wikidata.org/wiki/Q120176304",
-        "https://www.instagram.com/hollandtunnelnewburgh/"
+        ...SOCIAL_URLS
       ]
     },
     {
@@ -53,23 +56,23 @@ const jsonld = {
   ]
 };
 ---
-<Base title={"About \u00b7 Holland Tunnel Gallery, Newburgh NY \u00b7 Since 1997"} description={"Holland Tunnel Gallery was founded in 1997 by Dutch artist Paulien Lethen in a garden shed in Williamsburg, Brooklyn. Since 2018 it has been in an 1860 warehouse at 46 Chambers Street, Newburgh, NY."} path="/about" active="about" jsonld={jsonld}>
+<Base title={about.meta.title} description={about.meta.description} path="/about" active="about" jsonld={jsonld}>
 
 
   <section class="hero">
     <div class="wrap story-grid">
       <div>
-        <h1 class="eyebrow">About Holland Tunnel Gallery</h1>
-        <p class="since">Since 1997</p>
-        <p class="lede">Holland Tunnel began in a backyard garden shed in Williamsburg, Brooklyn. Nearly three decades later it's a gallery, music room and cinema in an 1860 warehouse in Newburgh's Historic District, still run by its founder, Dutch artist Paulien Lethen. The gallery is open to the public every Saturday and Sunday, 1–5 pm, with free admission.</p>
+        <h1 class="eyebrow">{about.hero.heading}</h1>
+        <p class="since">{about.hero.since}</p>
+        <p class="lede">{about.hero.lede}</p>
         <div class="btn-row">
           <a class="btn" href="/exhibitions">See what's on</a>
           <a class="btn ghost" href="#story">Read the story</a>
         </div>
       </div>
       <blockquote style="margin:0;">
-        <p style="font-size: clamp(24px, 2.6vw, 34px);">“One of the quirkiest spaces in Williamsburg … a front-runner for first place as the tiniest gallery in the metropolitan area.”</p>
-        <cite>Roberta Smith, The New York Times, 1998</cite>
+        <p style="font-size: clamp(24px, 2.6vw, 34px);">“{about.hero.quote.text}”</p>
+        <cite>{about.hero.quote.cite}</cite>
       </blockquote>
     </div>
   </section>
@@ -77,16 +80,10 @@ const jsonld = {
   <!-- The story -->
   <section class="wash" id="story">
     <div class="wrap" style="max-width: 900px;">
-      <p class="eyebrow orange">The story</p>
-      <h2>A shed, an island, a warehouse</h2>
+      <p class="eyebrow orange">{about.story.label}</p>
+      <h2>{about.story.heading}</h2>
       <ul class="year-list">
-        <li><b>1997</b><span><strong>The garden shed.</strong> In November 1997, Paulien Lethen put a Home Depot garden shed (the “Chelsea” model, 8 × 10 ft) in her Williamsburg backyard and hung a show in it for a neighborhood art-tour weekend. For the next ten years she ran a new show there every month. Only six people fit inside, so openings spilled into the parking lot next door, with jazz, rock and blues.</span></li>
-        <li><b>2000</b><span><strong>Paros.</strong> In July 2000, Holland Tunnel opened a second space on the Greek island of Paros, in an 18th-century Cycladic merchant's house in the old center of Parikia that Paulien bought with her sister, Dutch jazz pianist and vocalist Heleen Schuttevaêr. Every summer they open it for exhibitions, concerts, poetry readings, artist talks and drawing classes. <a href="#paros">More about Paros</a></span></li>
-        <li><b>2003</b><span><strong>Stairmasters.</strong> A third space in Williamsburg: an art installation up the four-flight staircase of the brownstone next to the gallery, with art from the ground floor to the top, including Delft Blues (125 ceramics by 50 artists) and Framed (110 artists). <a href="/stairmasters">The Stairmasters shows</a></span></li>
-        <li><b>2018</b><span><strong>Newburgh.</strong> In May 2018, Holland Tunnel Gallery &amp; Studios opened in an 1860 warehouse at 46 Chambers Street, between Broadway and First Street. The Williamsburg gallery closed in 2019, and Newburgh became Holland Tunnel's home.</span></li>
-        <li><b>2023</b><span><strong>A retrospective.</strong> Paulien showed a retrospective of her own work at the gallery.</span></li>
-        <li><b>2025</b><span><strong>Holland Tunnel Revisited.</strong> In August 2025, <em>Reclamation: Lost and Found in Newburgh</em> brought 24 artists to Chambers Street and launched Holland Tunnel Revisited, the gallery's current chapter.</span></li>
-        <li><b>Now</b><span><strong>Open every weekend.</strong> Exhibitions, music nights, Cinema Club films and private events, year-round at 46 Chambers Street.</span></li>
+        {about.story.timeline.map((t) => <li><b>{t.year}</b><span>{t.title && <><strong>{t.title}</strong> </>}<Fragment set:html={t.text} /></span></li>)}
       </ul>
     </div>
   </section>
@@ -95,14 +92,14 @@ const jsonld = {
   <section>
     <div class="wrap split">
       <figure style="margin:0; max-width: 460px;">
-        <img src="/img/paulien-lethen-portrait.webp" width="712" height="785" loading="lazy"
-             alt="Paulien Lethen, founder of Holland Tunnel Gallery, standing in a white gallery doorway in a black dress">
+        {typeof founderImg === 'string' && <img src={founderImg} width={founderSize?.width} height={founderSize?.height} loading="lazy"
+             alt={about.founder.image.alt}>}
+        {founderImg && typeof founderImg !== 'string' && <Picture src={founderImg} alt={about.founder.image.alt} formats={['avif', 'webp']} widths={[460, 712]} sizes="(max-width: 900px) 100vw, 460px" loading="lazy" />}
       </figure>
       <div>
-        <p class="eyebrow orange">The founder</p>
-        <h2>Paulien Lethen</h2>
-        <p>Paulien Lethen was born in Utrecht, the Netherlands, and trained in monumental art at the Academy of Arts in Arnhem. She lived on Paros from the late 1960s until 1982, spent time in Kyoto, Japan, and moved to New York in 1982, settling in Williamsburg in 1987.</p>
-        <p>She is a painter whose work draws on the places and cultures she has lived in, and has exhibited in the Netherlands, Greece, Japan and the United States. She still directs and curates Holland Tunnel.</p>
+        <p class="eyebrow orange">{about.founder.label}</p>
+        <h2>{about.founder.heading}</h2>
+        <Fragment set:html={about.founder.body} />
         <div class="btn-row">
           <a class="btn ghost" href="https://paulienlethen.com">Paulien's work: paulienlethen.com</a>
         </div>
@@ -114,16 +111,15 @@ const jsonld = {
   <section class="wash" id="paros">
     <div class="wrap split">
       <div>
-        <p class="eyebrow orange">Parikia, Paros, Greece · since July 2000</p>
-        <h2>Holland Tunnel Paros</h2>
-        <p>Before moving to New York in the 1980s, Paulien Lethen lived on Paros for a number of years. When she and Heleen Schuttevaêr bought a Cycladic 18th-century merchant's house in the old center of Parikia, they could finally bring Holland Tunnel to the island, an idea they had carried for a long time.</p>
-        <p>The opposite of the one-room Williamsburg shed, Holland Tunnel Paros exhibitions begin at street level in arched spaces where potatoes, onions, olives and wine were once stored, then continue to the courtyard and upstairs, where the kitchen, dining room, library and family bedrooms lead to the spectacular 15-foot-high salla, the salon.</p>
-        <p>Every summer the sisters open the house for concerts, poetry readings, artist talks and model drawing classes, where artists, neighbors, friends and visitors gather. Exhibitions often have an ancient Greek theme, such as Labyrinth, Metamorphosis, Oracle and Pandemonium, and are often part of the island's arts festival. <a href="/exhibitions/paros-the-lovely-2022">Paros the Lovely (2022)</a> · <a href="/exhibitions/paros-remembered-2025">Paros Remembered (2025)</a></p>
-        <p class="muted"><a href="https://parola-paros-freepress.gr/en/paulien-lethen-eng/" rel="noopener">Read the Parola interview with Paulien Lethen</a></p>
+        <p class="eyebrow orange">{about.paros.label}</p>
+        <h2>{about.paros.heading}</h2>
+        <Fragment set:html={about.paros.body} />
+        {about.paros.interview.url && <p class="muted"><a href={about.paros.interview.url} rel="noopener">{about.paros.interview.label}</a></p>}
       </div>
       <div class="duo">
-        <Picture src={paros1} alt="Holland Tunnel Paros: white arched rooms on the ground floor of the house, hung with paintings" formats={['avif', 'webp']} widths={[400, 800]} sizes="(max-width: 900px) 50vw, 300px" loading="lazy" />
-        <Picture src={paros3} alt="Holland Tunnel Paros: the salla upstairs, with a wooden floor, a daybed and paintings on white walls" formats={['avif', 'webp']} widths={[400, 800]} sizes="(max-width: 900px) 50vw, 300px" loading="lazy" />
+        {about.paros.images.map((img) => { const a = asset(img.src); return typeof a === 'string'
+          ? <img src={a} alt={img.alt} loading="lazy">
+          : <Picture src={a} alt={img.alt} formats={['avif', 'webp']} widths={[400, 800]} sizes="(max-width: 900px) 50vw, 300px" loading="lazy" />; })}
       </div>
     </div>
   </section>
@@ -132,26 +128,20 @@ const jsonld = {
   <section class="dark">
     <div class="wrap split">
       <div>
-        <p class="eyebrow">Press</p>
-        <h2>In the news</h2>
+        <p class="eyebrow">{about.press.label}</p>
+        <h2>{about.press.heading}</h2>
+        {about.press.quotes.map((q) => (
         <blockquote>
-          <p>“The smallest gallery of New York.”</p>
-          <cite>The New York Times</cite>
+          <p>“{q.text}”</p>
+          {q.cite && <cite>{q.cite}</cite>}
         </blockquote>
-        <blockquote>
-          <p>“One of the quirkiest spaces in Williamsburg.”</p>
-          <cite>Roberta Smith, The New York Times, 1998</cite>
-        </blockquote>
-        <blockquote>
-          <p>“Holland Tunnel Returns.”</p>
-          <cite>The Highlands Current, March 13, 2026</cite>
-        </blockquote>
+        ))}
       </div>
       <div>
-        <p class="eyebrow">On film &amp; in print</p>
-        <h2>Requiem for Williamsburg</h2>
-        <p>A short documentary about Paulien Lethen and Holland Tunnel by Dutch filmmaker Yara Hannema.</p>
-        <p class="muted">In 2014, Paulien and Heleen Schuttevaêr published a book on the gallery's history. The Holland Tunnel Gallery book is available in the shop.</p>
+        <p class="eyebrow">{about.film.label}</p>
+        <h2>{about.film.heading}</h2>
+        <p>{about.film.text}</p>
+        {about.film.note && <p class="muted">{about.film.note}</p>}
         <div class="btn-row">
           <a class="btn light" href="/shop/holland-tunnel-gallery-book">Get the book</a>
         </div>
@@ -163,13 +153,14 @@ const jsonld = {
   <section>
     <div class="wrap split flip">
       <div class="duo">
-        <img src="/img/gallery-installing-a-show.webp" alt="An artist installing a sculpture in the Newburgh gallery" loading="lazy">
-        <img src="/img/reclamation-2025-rutkowski-garden.webp" alt="Sculptures standing in the gallery garden" loading="lazy">
+        {about.today.images.map((img) => { const a = asset(img.src); return typeof a === 'string'
+          ? <img src={a} alt={img.alt} loading="lazy">
+          : <Picture src={a} alt={img.alt} formats={['avif', 'webp']} widths={[400, 800]} sizes="(max-width: 900px) 50vw, 300px" loading="lazy" />; })}
       </div>
       <div>
-        <p class="eyebrow orange">Today</p>
-        <h2>Art, music &amp; film in Newburgh</h2>
-        <p class="lede">The Newburgh gallery has 900 square feet of white walls, 13-foot ceilings, a classic wooden bar, a baby grand piano and a garden. It's open to visitors every weekend. Upstairs, a 900 sq ft studio is for rent by the hour or by the month.</p>
+        <p class="eyebrow orange">{about.today.label}</p>
+        <h2>{about.today.heading}</h2>
+        <p class="lede">{about.today.lede}</p>
         <div class="btn-row">
           <a class="btn" href="/#visit">Plan your visit</a>
           <a class="btn ghost" href="/rent">Rent the studio</a>
@@ -181,19 +172,21 @@ const jsonld = {
   <!-- Facts in plain language -->
   <section class="rule-top">
     <div class="wrap" style="max-width: 860px;">
-      <h2>Quick facts</h2>
+      <h2>{about.faq.heading}</h2>
       <div class="faq">
+        {about.faq.items.map((q) => (
         <details>
-          <summary>Who founded Holland Tunnel Gallery?</summary>
-          <p>Dutch artist Paulien Lethen founded Holland Tunnel Gallery in November 1997 in Williamsburg, Brooklyn. She is still its director and curator.</p>
+          <summary>{q.question}</summary>
+          <p set:html={q.answer} />
+        </details>
+        ))}
+        <details>
+          <summary>{about.faq.whereQuestion}</summary>
+          <p>{[about.faq.whereAnswer, hoursNote].filter(Boolean).join(' ')}</p>
         </details>
         <details>
-          <summary>Where is Holland Tunnel Gallery now?</summary>
-          <p>At 46 Chambers Street, Newburgh, NY 12550, in the Historic District between Broadway and First Street. It has been in Newburgh since 2018. It's open Saturday and Sunday 1–5 pm, and by appointment.</p>
-        </details>
-        <details>
-          <summary>Is Holland Tunnel Gallery still open?</summary>
-          <p>Yes. Holland Tunnel Gallery is open Saturday and Sunday 1–5 pm, and by appointment, at 46 Chambers Street in Newburgh, NY. It runs a regular program of exhibitions, music nights and Cinema Club screenings. {ov?.status === 'current' && <><em>{ov.show.title}</em> is on view now{ov.closes && <> through {longDate(ov.closes)}</>}.</>}{ov?.status === 'upcoming' && <><em>{ov.show.title}</em> opens {longDate(ov.show.startDate)}.</>}{ov?.status === 'between' && 'The next exhibition will be announced soon.'}</p>
+          <summary>{about.faq.openQuestion}</summary>
+          <p>{openAnswer}{about.faq.openNote && ` ${about.faq.openNote}`} {ov?.status === 'current' && <><em>{ov.show.title}</em> is on view now{ov.closes && <> through {longDate(ov.closes)}</>}.</>}{ov?.status === 'upcoming' && <><em>{ov.show.title}</em> opens {longDate(ov.show.startDate)}.</>}{ov?.status === 'between' && 'The next exhibition will be announced soon.'}</p>
         </details>
       </div>
     </div>
@@ -201,8 +194,8 @@ const jsonld = {
 
   <section class="newsletter wash" id="newsletter">
     <div class="wrap">
-      <h2>Stay in the loop</h2>
-      <p class="lede" style="margin-inline:auto;">One email a month with the next show, films and music nights.</p>
+      <h2>{about.newsletter.heading}</h2>
+      <p class="lede" style="margin-inline:auto;">{about.newsletter.text}</p>
       <form class="inline-form" name="newsletter" method="POST" action="/api/forms">
         <input type="hidden" name="form-name" value="newsletter" />
         <p class="vh"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off" /></label></p>

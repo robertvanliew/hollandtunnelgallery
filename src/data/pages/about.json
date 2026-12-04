@@ -1,0 +1,116 @@
+{
+  "meta": {
+    "title": "About · Holland Tunnel Gallery, Newburgh NY · Since 1997",
+    "description": "Holland Tunnel Gallery was founded in 1997 by Dutch artist Paulien Lethen in a garden shed in Williamsburg, Brooklyn. Since 2018 it has been in an 1860 warehouse at 46 Chambers Street, Newburgh, NY."
+  },
+  "hero": {
+    "heading": "About Holland Tunnel Gallery",
+    "since": "Since 1997",
+    "lede": "Holland Tunnel began in a backyard garden shed in Williamsburg, Brooklyn. Nearly three decades later it's a gallery, music room and cinema in an 1860 warehouse in Newburgh's Historic District, still run by its founder, Dutch artist Paulien Lethen. The gallery is open to the public every Saturday and Sunday, 1–5 pm, with free admission.",
+    "quote": {
+      "text": "One of the quirkiest spaces in Williamsburg … a front-runner for first place as the tiniest gallery in the metropolitan area.",
+      "cite": "Roberta Smith, The New York Times, 1998"
+    }
+  },
+  "story": {
+    "label": "The story",
+    "heading": "A shed, an island, a warehouse",
+    "timeline": [
+      {
+        "year": "1997",
+        "title": "The garden shed.",
+        "text": "In November 1997, Paulien Lethen put a Home Depot garden shed (the “Chelsea” model, 8 × 10 ft) in her Williamsburg backyard and hung a show in it for a neighborhood art-tour weekend. For the next ten years she ran a new show there every month. Only six people fit inside, so openings spilled into the parking lot next door, with jazz, rock and blues."
+      },
+      {
+        "year": "2000",
+        "title": "Paros.",
+        "text": "In July 2000, Holland Tunnel opened a second space on the Greek island of Paros, in an 18th-century Cycladic merchant's house in the old center of Parikia that Paulien bought with her sister, Dutch jazz pianist and vocalist Heleen Schuttevaêr. Every summer they open it for exhibitions, concerts, poetry readings, artist talks and drawing classes. <a href=\"#paros\">More about Paros</a>"
+      },
+      {
+        "year": "2003",
+        "title": "Stairmasters.",
+        "text": "A third space in Williamsburg: an art installation up the four-flight staircase of the brownstone next to the gallery, with art from the ground floor to the top, including Delft Blues (125 ceramics by 50 artists) and Framed (110 artists). <a href=\"/stairmasters\">The Stairmasters shows</a>"
+      },
+      {
+        "year": "2018",
+        "title": "Newburgh.",
+        "text": "In May 2018, Holland Tunnel Gallery &amp; Studios opened in an 1860 warehouse at 46 Chambers Street, between Broadway and First Street. The Williamsburg gallery closed in 2019, and Newburgh became Holland Tunnel's home."
+      },
+      {
+        "year": "2023",
+        "title": "A retrospective.",
+        "text": "Paulien showed a retrospective of her own work at the gallery."
+      },
+      {
+        "year": "2025",
+        "title": "Holland Tunnel Revisited.",
+        "text": "In August 2025, <em>Reclamation: Lost and Found in Newburgh</em> brought 24 artists to Chambers Street and launched Holland Tunnel Revisited, the gallery's current chapter."
+      },
+      {
+        "year": "Now",
+        "title": "Open every weekend.",
+        "text": "Exhibitions, music nights, Cinema Club films and private events, year-round at 46 Chambers Street."
+      }
+    ]
+  },
+  "founder": {
+    "label": "The founder",
+    "heading": "Paulien Lethen",
+    "image": { "src": "/img/paulien-lethen-portrait.webp", "alt": "Paulien Lethen, founder of Holland Tunnel Gallery, standing in a white gallery doorway in a black dress" },
+    "body": "<p>Paulien Lethen was born in Utrecht, the Netherlands, and trained in monumental art at the Academy of Arts in Arnhem. She lived on Paros from the late 1960s until 1982, spent time in Kyoto, Japan, and moved to New York in 1982, settling in Williamsburg in 1987.</p><p>She is a painter whose work draws on the places and cultures she has lived in, and has exhibited in the Netherlands, Greece, Japan and the United States. She still directs and curates Holland Tunnel.</p>"
+  },
+  "paros": {
+    "label": "Parikia, Paros, Greece · since July 2000",
+    "heading": "Holland Tunnel Paros",
+    "body": "<p>Before moving to New York in the 1980s, Paulien Lethen lived on Paros for a number of years. When she and Heleen Schuttevaêr bought a Cycladic 18th-century merchant's house in the old center of Parikia, they could finally bring Holland Tunnel to the island, an idea they had carried for a long time.</p><p>The opposite of the one-room Williamsburg shed, Holland Tunnel Paros exhibitions begin at street level in arched spaces where potatoes, onions, olives and wine were once stored, then continue to the courtyard and upstairs, where the kitchen, dining room, library and family bedrooms lead to the spectacular 15-foot-high salla, the salon.</p><p>Every summer the sisters open the house for concerts, poetry readings, artist talks and model drawing classes, where artists, neighbors, friends and visitors gather. Exhibitions often have an ancient Greek theme, such as Labyrinth, Metamorphosis, Oracle and Pandemonium, and are often part of the island's arts festival. <a href=\"/exhibitions/paros-the-lovely-2022\">Paros the Lovely (2022)</a> · <a href=\"/exhibitions/paros-remembered-2025\">Paros Remembered (2025)</a></p>",
+    "interview": {
+      "label": "Read the Parola interview with Paulien Lethen",
+      "url": "https://parola-paros-freepress.gr/en/paulien-lethen-eng/"
+    },
+    "images": [
+      { "src": "history/paros-house-1.jpg", "alt": "Holland Tunnel Paros: white arched rooms on the ground floor of the house, hung with paintings" },
+      { "src": "history/paros-house-3.jpg", "alt": "Holland Tunnel Paros: the salla upstairs, with a wooden floor, a daybed and paintings on white walls" }
+    ]
+  },
+  "press": {
+    "label": "Press",
+    "heading": "In the news",
+    "quotes": [
+      { "text": "The smallest gallery of New York.", "cite": "The New York Times" },
+      { "text": "One of the quirkiest spaces in Williamsburg.", "cite": "Roberta Smith, The New York Times, 1998" },
+      { "text": "Holland Tunnel Returns.", "cite": "The Highlands Current, March 13, 2026" }
+    ]
+  },
+  "film": {
+    "label": "On film & in print",
+    "heading": "Requiem for Williamsburg",
+    "text": "A short documentary about Paulien Lethen and Holland Tunnel by Dutch filmmaker Yara Hannema.",
+    "note": "In 2014, Paulien and Heleen Schuttevaêr published a book on the gallery's history. The Holland Tunnel Gallery book is available in the shop."
+  },
+  "today": {
+    "label": "Today",
+    "heading": "Art, music & film in Newburgh",
+    "lede": "The Newburgh gallery has 900 square feet of white walls, 13-foot ceilings, a classic wooden bar, a baby grand piano and a garden. It's open to visitors every weekend. Upstairs, a 900 sq ft studio is for rent by the hour or by the month.",
+    "images": [
+      { "src": "/img/gallery-installing-a-show.webp", "alt": "An artist installing a sculpture in the Newburgh gallery" },
+      { "src": "/img/reclamation-2025-rutkowski-garden.webp", "alt": "Sculptures standing in the gallery garden" }
+    ]
+  },
+  "faq": {
+    "heading": "Quick facts",
+    "items": [
+      {
+        "question": "Who founded Holland Tunnel Gallery?",
+        "answer": "Dutch artist Paulien Lethen founded Holland Tunnel Gallery in November 1997 in Williamsburg, Brooklyn. She is still its director and curator."
+      }
+    ],
+    "whereQuestion": "Where is Holland Tunnel Gallery now?",
+    "whereAnswer": "At 46 Chambers Street, Newburgh, NY 12550, in the Historic District between Broadway and First Street. It has been in Newburgh since 2018.",
+    "openQuestion": "Is Holland Tunnel Gallery still open?",
+    "openNote": "It runs a regular program of exhibitions, music nights and Cinema Club screenings."
+  },
+  "newsletter": {
+    "heading": "Stay in the loop",
+    "text": "One email a month with the next show, films and music nights."
+  }
+}
