@@ -1,0 +1,32 @@
+{
+  "title": "3 of a Kind",
+  "dates": "Dec 12, 2026 – Mar 6, 2027",
+  "year": 2026,
+  "venue": "Holland Tunnel Revisited, Newburgh",
+  "type": "Exhibition of paintings",
+  "startDate": "2026-12-12",
+  "endDate": "2027-03-06",
+  "reception": "Saturday, Dec 12, 3–6 pm",
+  "description": "Paintings by Kathrina O’Mahony, Marisa Slick and Michelle VanderLeur. The three women, all in their 80s or 90s, are the mothers of artists who have previously shown in the gallery.",
+  "image": "../../assets/shows/3-of-a-kind-2026-kathrina-omahony-sunset.jpg",
+  "imageAlt": "Kathrina O’Mahony, a painting of a pink sunset over blue hills, with a church spire and rooftops in silhouette",
+  "gallery": [
+    {
+      "image": "../../assets/shows/3-of-a-kind-2026-marisa-slick-the-rock.jpg",
+      "alt": "Marisa Slick, The Rock, 2021: white surf breaking against a tall dark rock under a grey and violet sky"
+    },
+    {
+      "image": "../../assets/shows/3-of-a-kind-2026-michelle-vanderleur-manets-plum-brandy.jpg",
+      "alt": "Michelle VanderLeur, Manet’s Plum Brandy, 2025: a woman in a pink jacket and a dark hat leans her chin on her hand at a marble café table"
+    }
+  ],
+  "artists": [
+    "Kathrina O’Mahony",
+    "Marisa Slick",
+    "Michelle VanderLeur"
+  ],
+  "about": [
+    "Holland Tunnel Gallery is pleased to present an exhibition of paintings by Kathrina O’Mahony, Marisa Slick and Michelle VanderLeur. The three women, all in their 80s or 90s, are the mothers of artists who have previously shown in the gallery.",
+    "3 of a Kind is a wonderful example of artists continuing to create, learn, and to be inspired by the world around them. The exhibition opens on Saturday, December 12 with a reception from 3 to 6 pm."
+  ]
+}
