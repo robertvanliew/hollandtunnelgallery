@@ -1,6 +1,6 @@
 ---
 // Rent: the second-floor studio at 46 Chambers Street, by the hour or by the month.
-// Facts come from the building's Aug 2026 listing and the photos (900 sq ft, 2nd floor, wood floors,
+// Facts come from the building’s Aug 2026 listing and the photos (900 sq ft, 2nd floor, wood floors,
 // tall ceilings, large windows, sliding barn door, shared bathroom and yard, heat and electricity
 // included on monthly rentals, not for residential use). Rates are given on request; nothing here is guessed.
 import Base from '../layouts/Base.astro';
@@ -13,7 +13,7 @@ import rentals from '../data/rentals.json';
 import Lightbox from '../components/Lightbox.astro';
 
 // Page texts: src/data/pages/rent.json ("Rent page" in the admin panel). The space itself (description,
-// rates, what's included, photos): src/data/rentals.json ("Rental spaces"). This page shows the first space.
+// rates, what’s included, photos): src/data/rentals.json ("Rental spaces"). This page shows the first space.
 const space = rentals.spaces[0];
 const heroImg = assetImage(page.hero.image.src);
 
@@ -162,7 +162,7 @@ const jsonld = {
             </select>
           </div>
           <div>
-            <label for="r-type">What it's for</label>
+            <label for="r-type">What it’s for</label>
             <select id="r-type" name="event_type" required>
               <option value="">Choose one</option>
               <option>Workshop or class</option>

@@ -287,3 +287,6 @@ ul.plain li.no-y { display: block; }
 .st-press span { margin: 3px 0 0; }
 .st-press a { color: var(--ink); font-weight: 600; }
 @media (max-width: 900px) { .show-text { grid-template-columns: 1fr; } .st-side { position: static; } }
+
+/* Narrowest phones (320–380px): keep button labels on one line. */
+@media (max-width: 380px) { .btn { font-size: 20px; letter-spacing: .03em; padding-inline: 14px; } }

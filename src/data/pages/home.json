@@ -18,7 +18,7 @@
         "title": "Cinema Club",
         "link": "#newsletter",
         "text": "Classic films picked by programmer Kent Peterson, hosted by Paulien Lethen. Free popcorn, drinks available. Membership $10 a year, then $5 a film.",
-        "image": { "src": "home/holland-tunnel-postcard.jpg", "alt": "" },
+        "image": { "src": "home/holland-tunnel-postcard.jpg", "alt": "Colorful abstract painting: broad strokes of red and orange over layered ink drawings on blue, yellow and pink" },
         "anchor": "cinema-club"
       },
       {
@@ -27,7 +27,7 @@
         "title": "School visits",
         "link": "/schools",
         "text": "An artist film in the screening room, a guided look at the show, a hands-on workshop and a wrap-up.",
-        "image": { "src": "home/reclamation-2025-gibian-gallery-view.webp", "alt": "" },
+        "image": { "src": "home/reclamation-2025-gibian-gallery-view.webp", "alt": "Two dark red steel sculptures by Mark Gibian on a white plinth in the gallery, from the exhibition Reclamation (2025)" },
         "anchor": ""
       }
     ]

@@ -4,16 +4,17 @@
    Brand tokens from the live site (see project brief §2). */
 :root {
   --htg-orange:        #E75D18;
+  --htg-orange-text:   #C2490C; /* small orange text on light backgrounds (4.7:1 on paper; the big heads keep #E75D18) */
   --htg-orange-light:  #F16F1E;
   --htg-orange-bright: #FF5500;
   --htg-bg:            #FFFFFF;
   --htg-ink:           #111111;
   --htg-text:          #474343;
   --htg-heading-gray:  #666666;
-  --htg-muted:         #7C6E6E;
+  --htg-muted:         #746666;
   --htg-tagline:       #918D8D;
   --htg-rule:          #D2D0D0;
-  --htg-border:        #BBBBBB;
+  --htg-border:        #8A8585; /* field edges, 3.6:1 */
   --htg-wash:          #F6F4F3;
 
   --display: "Bebas Neue", "Oswald", "Arial Narrow", Impact, sans-serif;
@@ -75,7 +76,7 @@ h3 {
   color: var(--htg-heading-gray);
   margin: 0 0 12px;
 }
-.eyebrow.orange { color: var(--htg-orange); }
+.eyebrow.orange { color: var(--htg-orange-text); }
 h1.eyebrow { font-family: var(--body); line-height: 1.4; letter-spacing: .16em; } /* a page's H1 can wear the small label style */
 .lede { font-size: clamp(18px, 1.6vw, 21px); color: var(--htg-text); max-width: 60ch; }
 .muted { color: var(--htg-muted); }
@@ -314,3 +315,6 @@ textarea { min-height: 140px; resize: vertical; }
 .workshop .from { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--htg-muted); margin: 8px 0 10px; }
 .workshop p { font-size: 16px; }
 .workshop a { margin-top: auto; font-weight: 600; color: var(--htg-ink); }
+
+/* Narrowest phones (320–380px): keep button labels on one line. */
+@media (max-width: 380px) { .btn { font-size: 20px; letter-spacing: .03em; padding-inline: 14px; } }

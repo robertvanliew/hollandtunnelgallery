@@ -12,7 +12,7 @@
   color: #fff; background: var(--orange); border: 2px solid var(--orange); cursor: pointer;
   transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .16s var(--ease-out); }
 .s-btn:active { transform: scale(.97); }
-.s-btn[disabled] { opacity: .6; cursor: progress; }
+.s-btn[disabled] { background: var(--rule); color: var(--text); border-color: var(--rule); cursor: not-allowed; }
 .s-btn--line { background: transparent; color: var(--ink); border-color: var(--ink); }
 @media (hover: hover) and (pointer: fine) {
   .s-btn:hover { background: var(--ink); border-color: var(--ink); color: #fff; }

@@ -11,7 +11,7 @@ import { asset, publicImageSize } from '../lib/assets';
 import { ADDRESS, CITY_REGION, GALLERY_INFO, HOURS, SOCIAL_URLS, AND_BY_APPOINTMENT, hoursPlain } from '../lib/site';
 import { hasOpenDays } from '../lib/hours';
 const ov = await onView();
-const hoursNote = hasOpenDays(HOURS) ? `It's open ${hoursPlain(HOURS)}${AND_BY_APPOINTMENT}.` : HOURS.byAppointment ? "It's open by appointment." : '';
+const hoursNote = hasOpenDays(HOURS) ? `It’s open ${hoursPlain(HOURS)}${AND_BY_APPOINTMENT}.` : HOURS.byAppointment ? "It’s open by appointment." : '';
 const openAnswer = hasOpenDays(HOURS)
   ? `Yes. ${GALLERY_INFO.name} is open ${hoursPlain(HOURS)}${AND_BY_APPOINTMENT}, at ${ADDRESS.streetAddress} in ${CITY_REGION}.`
   : `Yes. ${GALLERY_INFO.name} is open${HOURS.byAppointment ? ' by appointment' : ''} at ${ADDRESS.streetAddress} in ${CITY_REGION}.`;
@@ -66,7 +66,7 @@ const jsonld = {
         <p class="since">{about.hero.since}</p>
         <p class="lede">{about.hero.lede}</p>
         <div class="btn-row">
-          <a class="btn" href="/exhibitions">See what's on</a>
+          <a class="btn" href="/exhibitions">See what’s on</a>
           <a class="btn ghost" href="#story">Read the story</a>
         </div>
       </div>
@@ -101,7 +101,7 @@ const jsonld = {
         <h2>{about.founder.heading}</h2>
         <Fragment set:html={about.founder.body} />
         <div class="btn-row">
-          <a class="btn ghost" href="https://paulienlethen.com">Paulien's work: paulienlethen.com</a>
+          <a class="btn ghost" href="https://paulienlethen.com">Visit paulienlethen.com</a>
         </div>
       </div>
     </div>

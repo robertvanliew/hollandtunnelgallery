@@ -211,3 +211,6 @@ html.motion:not(.hm-timeout) .h-title { transform: translateY(.16em); }
   transition: opacity .2s ease, transform .25s var(--ease-out); }
 @media (hover: hover) and (pointer: fine) { .h-program li:hover .h-go { opacity: 1; transform: translateX(0); } }
 .h-what h3 a:focus-visible .h-go { opacity: 1; transform: none; }
+
+/* Narrowest phones (320–380px): keep button labels on one line. */
+@media (max-width: 380px) { .h-btn { font-size: 20px; letter-spacing: .03em; padding-inline: 14px; } }

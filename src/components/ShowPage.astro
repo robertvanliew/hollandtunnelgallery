@@ -41,7 +41,9 @@ const jsonld = {
     <div>
       <p class="kicker">{s.type}</p>
       <h1>{s.title}</h1>
-      <p class="show-meta">{s.reception ?? s.dates}</p>
+      {/* An event is its date and time; an exhibition is its run, with the opening as a second line. */}
+      <p class="show-meta">{s.isMusic ? (s.reception ?? s.dates) : s.dates}</p>
+      {!s.isMusic && s.reception && <p class="rec-meta">Opening reception {s.reception.replace(/^Opening\s+/i, '')}</p>}
       <p class="rec-meta">{s.venue}</p>
       {s.description && <p class="show-desc">{s.description}</p>}
       {s.donation && <p class="rec-meta">Suggested donation {s.donation}</p>}
