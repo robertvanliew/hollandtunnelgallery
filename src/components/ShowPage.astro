@@ -5,6 +5,7 @@ import { Picture, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Breadcrumb from './artists/Breadcrumb.astro';
 import Lightbox from './Lightbox.astro';
+import Share from './Share.astro';
 import ArtistCard from './artists/ArtistCard.astro';
 import { loadArchive, truncate, type Show } from '../lib/people';
 import { breadcrumbs, eventNode } from '../lib/jsonld';
@@ -25,10 +26,21 @@ const onNow = (s.endDate ?? s.startDate) >= today;
 const others = [...(s.artists ?? []), ...(s.performers ?? [])].filter((n) => !people.some((p) => p.name === n || a.findByName(n)?.slug === p.slug));
 const names = [...people.map((p) => p.name), ...others];
 // Full-size copies for the photo viewer: click a picture to see it large.
-const full = (img: ImageMetadata) => getImage({ src: img, width: Math.min(img.width, 1800), format: 'webp' });
+// Kept at 1200px: large enough to enjoy on screen, too small to print well (protects the artists' work).
+const full = (img: ImageMetadata) => getImage({ src: img, width: Math.min(img.width, 1200), format: 'webp' });
 const heroFull = s.image ? await full(s.image) : null;
 const galleryFull = await Promise.all((s.gallery ?? []).map((g) => full(g.image)));
 const plain = (t: string) => t.replace(/\*/g, '');
+// Artworks: the enlarged view adds "© <artist>. All rights reserved." under the credit line. The artist is
+// the caption's first part when it names someone in the show, otherwise "the artist".
+const rights = (caption?: string) => {
+  if (!s.artworks) return '';
+  const who = caption?.split(',')[0].trim();
+  const name = who && (s.artists ?? []).includes(who) ? who : 'the artist';
+  return `<span class="lb-rights">© ${name.replace(/&/g, '&amp;').replace(/</g, '&lt;')}. All rights reserved.</span>`;
+};
+// Link previews: the designed card for this show (see src/lib/shareCards.ts).
+const ogCard = `/share/show/${s.id}.jpg`;
 const posterSrc = s.video ? (await getImage({ src: s.video.poster, width: 720, format: 'jpeg' })).src : undefined;
 const desc = truncate(
   s.description ? `${s.title}, ${s.dates}, at Holland Tunnel Gallery, Newburgh NY. ${s.description}` : `${s.title} (${s.dates}), ${s.type.toLowerCase()} at Holland Tunnel Gallery, Newburgh NY.${names.length ? ' With ' + names.join(', ') + '.' : ''}`,
@@ -42,7 +54,7 @@ const jsonld = {
 };
 ---
 <Base title={`${s.title} · ${s.year} | Holland Tunnel Gallery`} description={desc} path={s.url}
-  active={s.isMusic ? 'events' : 'exhibitions'} ogImage={share?.src} jsonld={jsonld}>
+  active={s.isMusic ? 'events' : 'exhibitions'} ogImage={ogCard} ogImageMeta={{ width: 1200, height: 630, alt: `${s.title} at Holland Tunnel Gallery, ${s.dates}` }} jsonld={jsonld}>
   <Breadcrumb items={[section, { name: s.title }]} />
   <section class="show-hero">
     <div>
@@ -61,11 +73,21 @@ const jsonld = {
           {s.pressRelease && <a class="btn ghost" href={s.pressRelease}>Press release (PDF)</a>}
         </p>
       )}
+      <Share
+        path={s.url}
+        title={`${s.title} · Holland Tunnel Gallery`}
+        text={`${s.title} · ${s.isMusic ? (s.reception ?? s.dates) : s.dates} · Holland Tunnel Gallery, Newburgh NY`}
+        summary={s.description ?? `${s.title}, ${s.dates}, at Holland Tunnel Gallery, 46 Chambers Street, Newburgh NY.`}
+        story={`/share/show-story/${s.id}.jpg`}
+        file={`${s.id}-holland-tunnel-story.jpg`}
+        campaign={s.isMusic ? 'event' : 'exhibition'}
+        label={s.title}
+      />
     </div>
     {s.image && (
       <figure class:list={['hero-fig', { art: s.artworks }]}>
         <a href={heroFull!.src} data-lb data-w={s.image.width} data-h={s.image.height} data-alt={plain(s.imageCaption ?? s.imageAlt!)}
-          data-cap={captionHtml(s.imageCaption ?? s.imageAlt!)} aria-label={`Enlarge: ${plain(s.imageCaption ?? s.imageAlt!)}`}>
+          data-cap={captionHtml(s.imageCaption ?? s.imageAlt!) + rights(s.imageCaption)} aria-label={`Enlarge: ${plain(s.imageCaption ?? s.imageAlt!)}`}>
           <Picture src={s.image} alt={s.imageAlt!} formats={['avif', 'webp']} widths={[480, 800, 1200]}
             sizes="(max-width: 960px) calc(100vw - 32px), 560px" loading="eager" fetchpriority="high" />
         </a>
@@ -124,7 +146,7 @@ const jsonld = {
             <li>
               <figure>
                 <a href={galleryFull[i].src} data-lb data-w={g.image.width} data-h={g.image.height} data-alt={plain(g.caption ?? g.alt)}
-                  data-cap={captionHtml(g.caption ?? g.alt)} aria-label={`Enlarge: ${plain(g.caption ?? g.alt)}`}>
+                  data-cap={captionHtml(g.caption ?? g.alt) + rights(g.caption)} aria-label={`Enlarge: ${plain(g.caption ?? g.alt)}`}>
                   <Picture src={g.image} alt={g.alt} formats={['avif', 'webp']} widths={[400, 700, 1000]}
                     sizes="(max-width: 700px) calc(100vw - 32px), (max-width: 1100px) 45vw, 360px" loading="lazy" decoding="async" />
                 </a>
@@ -136,6 +158,7 @@ const jsonld = {
       )}
     </section>
   )}
+  {s.artworks && <p class="rights-note">All artwork © the artists. All rights reserved.</p>}
   {names.length > 0 && (
     <section class="show-people" aria-labelledby="sp-h">
       <h2 id="sp-h" class="block-h" style="font:400 30px/1 var(--display);letter-spacing:.05em;margin:0 0 18px">

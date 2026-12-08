@@ -7,7 +7,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import satori from 'satori';
 import sharp from 'sharp';
-import { heroImage, htgYears, initials, rolesLine, type Archive, type Person } from './people';
+import { heroImage, htgYears, initials, rolesLine, type Archive, type Person, type Show } from './people';
 import { ADDRESS, CITY_REGION, GALLERY_INFO, openLine } from './site';
 
 const require = createRequire(import.meta.url);
@@ -162,4 +162,91 @@ export async function siteCard(key: string) {
     h('div', { fontFamily: 'Montserrat', fontWeight: 600, fontSize: 19, letterSpacing: 1, color: '#BDB5B1', borderTop: '2px solid #3A3636', paddingTop: 16 },
       `${ADDRESS.streetAddress}, ${CITY_REGION} · Since 1997`));
   return render(h('div', { width: W, height: H, flexDirection: 'row' }, panel, img(pic, PW, H)), W, H);
+}
+
+// ---- Shows: link-preview card and Story image per exhibition or event ------------------------------
+// Ink panel (mark, kind of show, title, dates, opening, artists) beside the show's main picture. A show
+// marked `artworks` has its painting shown whole on a paper ground, never cropped; other shows' photos
+// fill the frame.
+
+
+const fsPathOf = (s: Show) => (s.image as unknown as { fsPath?: string } | undefined)?.fsPath;
+const showUrlText = (s: Show) => `hollandtunnelgallery.com${s.url}`;
+/** The opening line while it is still ahead (cards are rebuilt daily), e.g. "Opening Saturday, Dec 12, 3–6 pm". */
+const openingLine = (s: Show) => {
+  if (s.isMusic || !s.reception) return null;
+  const today = new Date().toISOString().slice(0, 10);
+  return (s.endDate ?? s.startDate) >= today ? `Opening ${s.reception.replace(/^Opening\s+/i, '')}` : null;
+};
+const whenLine = (s: Show) => (s.isMusic ? (s.reception ?? s.dates) : s.dates);
+const namesOf = (s: Show) => [...(s.artists ?? []), ...(s.performers ?? [])];
+
+/** The show's picture as a data URL, w×h: whole on paper for artworks, otherwise cropped to fill. */
+async function showPhoto(s: Show, w: number, hgt: number, pad: number) {
+  const file = fsPathOf(s);
+  if (!file) return null;
+  const scale = 1.5;
+  const W = Math.round(w * scale), H = Math.round(hgt * scale);
+  const buf = s.artworks
+    ? await sharp(file).rotate()
+        .resize(W - pad * 2 * scale, H - pad * 2 * scale, { fit: 'inside' })
+        .toBuffer()
+        .then((inner) => sharp({ create: { width: W, height: H, channels: 3, background: '#EFEBE6' } })
+          .composite([{ input: inner, gravity: 'center' }]).jpeg({ quality: 88 }).toBuffer())
+    : await sharp(file).rotate().resize(W, H, { fit: 'cover', position: 'attention' }).jpeg({ quality: 86 }).toBuffer();
+  return `data:image/jpeg;base64,${buf.toString('base64')}`;
+}
+
+/** Title size that fits `width` over up to 2 lines in Bebas, capped at `max`. */
+const titleSize = (t: string, width: number, max: number) => nameSize(t, width, max);
+
+export async function showOgCard(s: Show) {
+  const W = 1200, H = 630, PW = 560, TW = W - PW - 112;
+  const pic = await showPhoto(s, PW, H, 44);
+  const opening = openingLine(s);
+  const names = namesOf(s);
+  const panel = h('div', { flexDirection: 'column', justifyContent: 'space-between', width: W - PW, height: H, padding: '46px 56px 40px', background: C.ink },
+    h('div', { alignItems: 'center' },
+      { type: 'img', props: { src: MARK, width: 85, height: 50, style: { width: 85, height: 50 } } },
+      h('div', { fontFamily: 'Bebas', fontSize: 34, letterSpacing: 5, color: C.orange, marginLeft: 18, marginTop: 5 }, 'Holland Tunnel Gallery')),
+    h('div', { flexDirection: 'column' },
+      h('div', { fontFamily: 'Montserrat', fontWeight: 600, fontSize: 17, letterSpacing: 3, color: '#BDB5B1', alignItems: 'center' },
+        h('div', { width: 26, height: 4, background: C.orange, marginRight: 12 }), s.type.split(' · ')[0].toUpperCase()),
+      h('div', { fontFamily: 'Bebas', fontSize: titleSize(s.title, TW, 112), lineHeight: 0.92, color: C.white, marginTop: 14 }, s.title),
+      h('div', { fontFamily: 'Montserrat', fontWeight: 600, fontSize: 23, color: '#E8E4E1', marginTop: 14 }, whenLine(s)),
+      opening && h('div', { fontFamily: 'Montserrat', fontWeight: 600, fontSize: 20, color: C.orangeLight, marginTop: 8 }, opening),
+      names.length > 0 && h('div', { fontFamily: 'Montserrat', fontWeight: 500, fontSize: 18, lineHeight: 1.4, color: '#BDB5B1', marginTop: 14, maxWidth: TW },
+        names.length > 4 ? `${names.slice(0, 4).join(' · ')} and ${names.length - 4} more` : names.join(' · '))),
+    h('div', { fontFamily: 'Montserrat', fontWeight: 600, fontSize: 18, letterSpacing: 1, color: '#BDB5B1', borderTop: '2px solid #3A3636', paddingTop: 14 },
+      `${ADDRESS.streetAddress}, ${CITY_REGION} · ${GALLERY_INFO.admission}`));
+  const right = pic ? img(pic, PW, H) : h('div', { width: PW, height: H, background: C.orange });
+  return render(h('div', { width: W, height: H, flexDirection: 'row' }, panel, right), W, H);
+}
+
+export async function showStoryCard(s: Show) {
+  const opening = openingLine(s);
+  const names = namesOf(s);
+  // Artworks: the frame takes the painting's own shape (within 920×1000), so it isn't floating in a box.
+  const iw = s.image?.width ?? 1, ih = s.image?.height ?? 1;
+  const fit = Math.min(840 / iw, 920 / ih);
+  const [bw, bh] = s.artworks && s.image ? [Math.round(iw * fit) + 80, Math.round(ih * fit) + 80] : [920, 920];
+  const pic = await showPhoto(s, bw, bh, 40);
+  const tree = h('div', { width: 1080, height: 1920, background: C.white, flexDirection: 'column', alignItems: 'center', paddingBottom: 180 },
+    h('div', { flexDirection: 'column', alignItems: 'center', marginTop: 100 },
+      h('div', { fontFamily: 'Bebas', fontSize: 64, letterSpacing: 16, color: C.orange }, 'Holland Tunnel Gallery'),
+      h('div', { fontFamily: 'Montserrat', fontWeight: 600, fontSize: 24, letterSpacing: 4, color: C.muted, marginTop: 6 }, 'NEWBURGH, NY · SINCE 1997')),
+    h('div', { flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flexGrow: 1 },
+    h('div', { border: `2px solid ${C.ink}` }, pic ? img(pic, bw, bh) : h('div', { width: bw, height: bh, background: C.orange })),
+    h('div', { flexDirection: 'column', alignItems: 'center', width: 940, marginTop: 40 },
+      h('div', { fontFamily: 'Montserrat', fontWeight: 600, fontSize: 24, letterSpacing: 4, color: C.ink, alignItems: 'center' },
+        h('div', { width: 30, height: 4, background: C.orange, marginRight: 14 }), s.type.split(' · ')[0].toUpperCase()),
+      h('div', { fontFamily: 'Bebas', fontSize: titleSize(s.title, 920, 150), lineHeight: 0.9, color: C.orange, marginTop: 14, textAlign: 'center', justifyContent: 'center' }, s.title),
+      h('div', { fontFamily: 'Montserrat', fontWeight: 600, fontSize: 32, color: C.ink, marginTop: 14 }, whenLine(s)),
+      opening && h('div', { fontFamily: 'Montserrat', fontWeight: 600, fontSize: 28, color: C.orange, marginTop: 8 }, opening),
+      names.length > 0 && h('div', { fontFamily: 'Montserrat', fontWeight: 500, fontSize: 26, lineHeight: 1.4, color: C.text, marginTop: 14, textAlign: 'center', justifyContent: 'center' },
+        names.length > 4 ? `${names.slice(0, 4).join(' · ')} and ${names.length - 4} more` : names.join(' · ')))),
+    h('div', { position: 'absolute', bottom: 0, left: 0, width: 1080, height: 180, background: C.ink, flexDirection: 'column', alignItems: 'center', justifyContent: 'center' },
+      h('div', { fontFamily: 'Montserrat', fontWeight: 500, fontSize: 26, color: '#D9D5D2' }, `${ADDRESS.streetAddress}, ${ADDRESS.addressLocality} · ${GALLERY_INFO.admission}`),
+      h('div', { fontFamily: 'Montserrat', fontWeight: 600, fontSize: Math.floor(Math.min(34, 960 / (showUrlText(s).length * 0.6))), color: C.orangeLight, marginTop: 10, whiteSpace: 'nowrap' }, showUrlText(s))));
+  return render(tree, 1080, 1920);
 }

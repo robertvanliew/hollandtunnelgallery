@@ -292,3 +292,6 @@ ul.plain li.no-y { display: block; }
 
 /* Narrowest phones (320–380px): keep button labels on one line. */
 @media (max-width: 380px) { .btn { font-size: 20px; letter-spacing: .03em; padding-inline: 14px; } }
+
+/* Show pages: copyright note under the pictures of an artworks show */
+.rights-note { margin: 18px 0 0; font-size: 13px; color: var(--muted); }
