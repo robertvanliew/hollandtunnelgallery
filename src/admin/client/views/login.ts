@@ -50,13 +50,27 @@ export function loginView(main: HTMLElement) {
   });
   if (boot().password) {
     // Password sign-in: email + password, with the emailed link as the other way in.
-    const pw = h('input', { type: 'password', id: 'pw', autocomplete: 'current-password', required: true });
+    const pw = h('input', { type: 'password', id: 'pw', autocomplete: 'current-password', required: true }) as HTMLInputElement;
+    // Show/hide: an eye button inside the box, so the owner can check what she typed.
+    const eye = (open: boolean) => open
+      ? '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'
+      : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7c2.2 0 4 .8 5.5 1.8M22 12s-3.5 7-10 7c-2.2 0-4-.8-5.5-1.8"/><path d="M3 3l18 18"/></svg>';
+    const toggle = h('button', { type: 'button', class: 'pw-eye', 'aria-label': 'Show password', 'aria-pressed': 'false' }) as HTMLButtonElement;
+    toggle.innerHTML = eye(true);
+    toggle.addEventListener('click', () => {
+      const show = pw.type === 'password';
+      pw.type = show ? 'text' : 'password';
+      toggle.setAttribute('aria-pressed', String(show));
+      toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+      toggle.innerHTML = eye(!show);
+      pw.focus();
+    });
     const pmsg = h('div', { role: 'status', 'aria-live': 'polite' });
     const pbtn = h('button', { type: 'submit', class: 'btn primary', style: 'width:100%' }, 'Sign in');
     const pform = h('form', { novalidate: true },
       h('div', { class: 'field' }, h('label', { for: 'pemail' }, 'Your email address'),
         h('input', { type: 'email', id: 'pemail', autocomplete: 'username', required: true, inputmode: 'email', autocapitalize: 'off' })),
-      h('div', { class: 'field' }, h('label', { for: 'pw' }, 'Password'), pw),
+      h('div', { class: 'field' }, h('label', { for: 'pw' }, 'Password'), h('div', { class: 'pw-wrap' }, pw, toggle)),
       pbtn, pmsg);
     pform.addEventListener('submit', async (e) => {
       e.preventDefault();

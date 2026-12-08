@@ -119,6 +119,11 @@ button.link.danger { color: var(--red); }
 
 /* ---- forms ---------------------------------------------------------------------------------------- */
 .field { margin: 0 0 22px; }
+.pw-wrap { position: relative; }
+.pw-wrap input { width: 100%; padding-right: 52px; }
+.pw-eye { position: absolute; top: 0; right: 0; bottom: 0; width: 48px; display: grid; place-items: center; background: none; border: 0; color: var(--label); cursor: pointer; }
+.pw-eye:hover, .pw-eye[aria-pressed="true"] { color: var(--ink, #111); }
+.pw-eye:focus-visible { outline: 3px solid var(--orange, #E75D18); outline-offset: -3px; }
 .field > label, .field > .label, fieldset > legend { display: block; font-weight: 700; font-size: 17px; margin-bottom: 6px; }
 .field .help { display: block; color: var(--label); font-size: 15px; margin: -2px 0 8px; }
 .req { color: var(--orange-dark); font-weight: 700; }
