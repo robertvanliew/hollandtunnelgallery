@@ -7,6 +7,7 @@ import Breadcrumb from './artists/Breadcrumb.astro';
 import ArtistCard from './artists/ArtistCard.astro';
 import { loadArchive, truncate, type Show } from '../lib/people';
 import { breadcrumbs, eventNode } from '../lib/jsonld';
+import { captionHtml } from '../lib/caption';
 import '../styles/artists.css';
 
 interface Props { show: Show }
@@ -56,10 +57,10 @@ const jsonld = {
       )}
     </div>
     {s.image && (
-      <figure class="hero-fig">
+      <figure class:list={['hero-fig', { art: s.artworks }]}>
         <Picture src={s.image} alt={s.imageAlt!} formats={['avif', 'webp']} widths={[480, 800, 1200]}
           sizes="(max-width: 960px) calc(100vw - 32px), 560px" loading="eager" fetchpriority="high" />
-        <figcaption>{s.imageAlt}</figcaption>
+        <figcaption set:html={captionHtml(s.imageCaption ?? s.imageAlt ?? '')} />
       </figure>
     )}
   </section>
@@ -109,13 +110,13 @@ const jsonld = {
         </figure>
       )}
       {s.gallery && (
-        <ul class="sm-grid">
+        <ul class:list={['sm-grid', { art: s.artworks }]}>
           {s.gallery.map((g) => (
             <li>
               <figure>
                 <Picture src={g.image} alt={g.alt} formats={['avif', 'webp']} widths={[400, 700, 1000]}
                   sizes="(max-width: 700px) calc(100vw - 32px), (max-width: 1100px) 45vw, 360px" loading="lazy" decoding="async" />
-                <figcaption>{g.alt}</figcaption>
+                <figcaption set:html={captionHtml(g.caption ?? g.alt)} />
               </figure>
             </li>
           ))}

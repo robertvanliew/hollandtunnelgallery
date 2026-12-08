@@ -73,12 +73,12 @@ export function fieldEl(f: Field, data: Record<string, any>, ctx: FormCtx): HTML
       return wrap;
     }
     case 'image': {
-      wrap.append(labelFor(f, fid, 'span'), helpEl(f, fid), imageCard(data[f.key] ?? null, (v) => set(v), ctx, { single: true }));
+      wrap.append(labelFor(f, fid, 'span'), helpEl(f, fid), imageCard(data[f.key] ?? null, (v) => set(v), ctx, { single: true, caption: !!(f as { captions?: boolean }).captions }));
       return wrap;
     }
     case 'images': {
       if (!Array.isArray(data[f.key])) data[f.key] = [];
-      wrap.append(labelFor(f, fid, 'span'), helpEl(f, fid), imagesList(data[f.key], ctx));
+      wrap.append(labelFor(f, fid, 'span'), helpEl(f, fid), imagesList(data[f.key], ctx, !!(f as { captions?: boolean }).captions));
       return wrap;
     }
     case 'pdf': {
@@ -255,7 +255,7 @@ const picker = (multiple: boolean, onFiles: (files: File[]) => void) => {
 };
 
 /** One picture: preview, choose/replace, the description (alt text) box, remove. */
-export function imageCard(value: ImageValue | null, onChange: (v: ImageValue | null) => void, ctx: FormCtx, opts: { single?: boolean } = {}) {
+export function imageCard(value: ImageValue | null, onChange: (v: ImageValue | null) => void, ctx: FormCtx, opts: { single?: boolean; caption?: boolean } = {}) {
   let v = value;
   const box = h('div', { class: 'pic' });
   const draw = () => {
@@ -265,7 +265,7 @@ export function imageCard(value: ImageValue | null, onChange: (v: ImageValue | n
       box.classList.add('uploading');
       try {
         const up = await uploadImage(files[0], ctx.folder);
-        v = { ...up, alt: v?.alt ?? '', ...(v?.size ? { size: v.size } : {}) };
+        v = { ...up, alt: v?.alt ?? '', ...(v?.size ? { size: v.size } : {}), ...(v?.caption ? { caption: v.caption } : {}) };
         onChange(v);
         draw();
         toast('Picture added. Now describe it in the box next to it.');
@@ -287,6 +287,16 @@ export function imageCard(value: ImageValue | null, onChange: (v: ImageValue | n
         h('p', { class: 'alt-help', id: `${fid}-x` }, ALT_EXPLAINED),
       );
       if (!v.alt) ta.style.borderColor = 'var(--orange)';
+      if (opts.caption) {
+        const cid = id();
+        const ci = h('input', { id: cid, type: 'text', value: v.caption ?? '', 'aria-describedby': `${cid}-x`, placeholder: 'Marisa Slick, *The Rock*, 2021, acrylic on canvas, 12 x 12 inches' });
+        ci.addEventListener('input', () => { v = { ...v!, caption: ci.value }; onChange(v); });
+        right.append(
+          h('label', { for: cid, style: 'font-weight:700;display:block;margin:12px 0 4px' }, 'Caption'),
+          ci,
+          h('p', { class: 'alt-help', id: `${cid}-x` }, 'Shown under the picture: artist, title, year, medium, size. Put *stars* around the title to set it in italics. Leave empty to show the description instead.'),
+        );
+      }
     }
     const actions = h('div', { class: 'pic-actions' }, choose, input,
       opts.single && v?.src ? h('button', { type: 'button', class: 'link danger', onclick: () => {
@@ -303,10 +313,10 @@ export function imageCard(value: ImageValue | null, onChange: (v: ImageValue | n
   return box;
 }
 
-function imagesList(arr: ImageValue[], ctx: FormCtx) {
+function imagesList(arr: ImageValue[], ctx: FormCtx, caption = false) {
   const wrap = h('div');
   const { draw, ul } = sortable(arr, (item, i) => ({
-    el: h('div', { class: 'item-body' }, imageCard(item, (v) => { if (v) arr[i] = v; ctx.onChange(); }, ctx)),
+    el: h('div', { class: 'item-body' }, imageCard(item, (v) => { if (v) arr[i] = v; ctx.onChange(); }, ctx, { caption })),
     title: item.alt || `Picture ${i + 1}`,
   }), ctx, { itemLabel: 'Picture' });
   const input = picker(true, async (files) => {

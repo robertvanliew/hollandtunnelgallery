@@ -13,6 +13,7 @@ import home from '../data/pages/home.json';
 import { assetImage } from '../lib/assets';
 import { onView, shortDate, longDate } from '../lib/onview';
 import { eventNode } from '../lib/jsonld';
+import { captionHtml } from '../lib/caption';
 import {
   EMAIL, PHONE, PHONE_TEL, ADDRESS, ADDRESS_LINE, CITY_REGION, CITY_LINE, AREA_SHORT, GALLERY_INFO, HOURS, SOCIAL,
   SOCIAL_URLS, AND_BY_APPOINTMENT, openLine,
@@ -171,14 +172,14 @@ const concerts = (soon.length ? soon : lately).slice(0, 2).map((s) => ({
           </div>
         </div>
       </div>
-      <figure class="h-hero-fig">
+      <figure class:list={['h-hero-fig', { art: show.artworks }]}>
         {show.image ? (
           <Picture src={show.image} alt={show.imageAlt!} formats={['avif', 'webp']} widths={[480, 800, 1200, 1600]}
             sizes="(max-width: 900px) calc(100vw - 32px), 760px" loading="eager" fetchpriority="high" />
         ) : (
           <img src="/img/og-unframed.jpg" alt="" width="1200" height="630" />
         )}
-        {show.imageAlt && <figcaption>{show.imageAlt}</figcaption>}
+        {(show.imageCaption ?? show.imageAlt) && <figcaption set:html={captionHtml(show.imageCaption ?? show.imageAlt!)} />}
       </figure>
     </div>
   </section>

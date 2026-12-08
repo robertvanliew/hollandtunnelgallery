@@ -6,6 +6,7 @@ import { loadArchive } from '../../lib/people';
 import { Picture } from 'astro:assets';
 import { onView, shortDate, longDate } from '../../lib/onview';
 import { eventNode } from '../../lib/jsonld';
+import { captionHtml } from '../../lib/caption';
 import { ADDRESS, CITY_REGION, HOURS, AND_BY_APPOINTMENT } from '../../lib/site';
 import { hasOpenDays, hoursShort } from '../../lib/hours';
 const where = `${ADDRESS.streetAddress}, ${CITY_REGION}`;
@@ -38,7 +39,7 @@ const jsonld = show ? { "@context": "https://schema.org", ...eventNode(show, { p
         <figure style="margin:0;">
           {show.image && <Picture src={show.image} alt={show.imageAlt!} formats={['avif', 'webp']} widths={[480, 800, 1200, 1600]}
             sizes="(max-width: 860px) calc(100vw - 32px), 680px" loading="eager" fetchpriority="high" />}
-          {show.imageAlt && <figcaption>{show.imageAlt}</figcaption>}
+          {(show.imageCaption ?? show.imageAlt) && <figcaption set:html={captionHtml(show.imageCaption ?? show.imageAlt!)} />}
         </figure>
         <div>
           <p class="urgency" data-until={ov.status === 'current' ? ov.closes ?? undefined : undefined}>{badge}</p>

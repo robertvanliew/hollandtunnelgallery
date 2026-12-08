@@ -88,6 +88,7 @@ h1, h2, h3 { color: var(--ink); }
 .hero .lede { margin: 18px 0 0; }
 .hero-fig { margin: 0; }
 .hero-fig img { width: 100%; max-height: 520px; object-fit: cover; border: 1px solid var(--border); }
+.hero-fig.art img { object-fit: contain; width: auto; max-width: 100%; height: auto; }
 .hero-fig figcaption { font-size: 12px; color: var(--muted); margin-top: 8px; font-style: italic; }
 .hero-mono { aspect-ratio: 4/3; background: var(--paper); border: 1px solid var(--border); display: grid; place-items: center; font: 400 150px/1 var(--display); color: var(--orange); }
 .badge { display: inline-flex; align-items: center; gap: 8px; margin: 22px 0 0; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; padding: 7px 12px; border: 1px solid currentColor; }
@@ -121,6 +122,7 @@ h1, h2, h3 { color: var(--ink); }
 @media (max-width: 640px) { .sm-grid { grid-template-columns: 1fr; } }
 .sm-grid figure { margin: 0; }
 .sm-grid img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: #eee; }
+.sm-grid.art img { aspect-ratio: auto; height: auto; background: none; } /* artworks are shown whole */
 .show-desc { margin: 18px 0 0; max-width: 60ch; font-size: 17px; line-height: 1.6; color: var(--text); }
 .rec-with { margin: 10px 0 6px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }

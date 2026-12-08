@@ -53,8 +53,9 @@ export const EXHIBITION_FORM: FieldSection[] = [
   {
     title: 'Pictures',
     fields: [
-      { key: 'image', label: 'Main picture', type: 'image', help: 'Shown at the top of the show’s page and on the home page.' },
-      { key: 'gallery', label: 'More pictures', type: 'images', help: 'Shown under "Photos & video". Drag to change the order.' },
+      { key: 'image', label: 'Main picture', type: 'image', captions: true, help: 'Shown at the top of the show’s page and on the home page.' },
+      { key: 'gallery', label: 'More pictures', type: 'images', captions: true, help: 'Shown under "Photos & video". Drag to change the order.' },
+      { key: 'artworks', label: 'These pictures are artworks: show them whole, never cropped', type: 'checkbox' },
     ],
   },
   {
@@ -136,8 +137,8 @@ export function receptionText(date: string, startTime?: string, endTime?: string
 }
 
 export function showToForm(raw: Raw, kind: ShowKind): Raw {
-  const image: ImageValue | null = raw.image ? { src: toSrc(raw.image), alt: raw.imageAlt ?? '' } : null;
-  const gallery: ImageValue[] = (raw.gallery ?? []).map((g: Raw) => ({ src: toSrc(g.image), alt: g.alt ?? '' }));
+  const image: ImageValue | null = raw.image ? { src: toSrc(raw.image), alt: raw.imageAlt ?? '', ...(raw.imageCaption ? { caption: raw.imageCaption } : {}) } : null;
+  const gallery: ImageValue[] = (raw.gallery ?? []).map((g: Raw) => ({ src: toSrc(g.image), alt: g.alt ?? '', ...(g.caption ? { caption: g.caption } : {}) }));
   const common = {
     title: raw.title ?? '',
     startDate: raw.startDate ?? '',
@@ -145,6 +146,7 @@ export function showToForm(raw: Raw, kind: ShowKind): Raw {
     description: raw.description ?? '',
     image,
     gallery,
+    artworks: !!raw.artworks,
   };
   if (kind === 'event')
     return {
@@ -190,7 +192,9 @@ export function formToShow(form: Raw, kind: ShowKind, prev: Raw = {}): Raw {
   const img = form.image as ImageValue | null;
   set('image', img?.src ? toPath(img.src) : '');
   set('imageAlt', img?.src ? clean(img.alt) : '');
-  set('gallery', ((form.gallery ?? []) as ImageValue[]).filter((g) => g?.src).map((g) => ({ image: toPath(g.src), alt: clean(g.alt) })));
+  set('imageCaption', img?.src ? clean(img.caption) : '');
+  set('artworks', form.artworks ? true : '');
+  set('gallery', ((form.gallery ?? []) as ImageValue[]).filter((g) => g?.src).map((g) => ({ image: toPath(g.src), alt: clean(g.alt), ...(clean(g.caption) ? { caption: clean(g.caption) } : {}) })));
 
   if (kind === 'event') {
     const kindWord = form.kind === 'Performance' ? 'Performance' : 'Concert';
@@ -241,7 +245,7 @@ export function formToShow(form: Raw, kind: ShowKind, prev: Raw = {}): Raw {
 
 const KEY_ORDER = [
   'title', 'dates', 'year', 'venue', 'type', 'startDate', 'endDate', 'startTime', 'endTime', 'reception', 'description',
-  'performers', 'donation', 'ticketUrl', 'image', 'imageAlt', 'gallery', 'video', 'artists', 'about', 'program', 'aboutTitle',
+  'performers', 'donation', 'ticketUrl', 'image', 'imageAlt', 'imageCaption', 'artworks', 'gallery', 'video', 'artists', 'about', 'program', 'aboutTitle',
   'statements', 'press', 'pressRelease',
 ];
 function order(o: Raw): Raw {

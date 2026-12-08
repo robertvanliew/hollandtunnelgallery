@@ -43,6 +43,8 @@
   .h-hero-text > div:last-child { order: 3; }
   .h-hero-fig img { height: auto; aspect-ratio: 4 / 3; }
 }
+.h-hero-fig.art img { width: auto; max-width: 100%; height: auto; max-height: clamp(360px, 44vw, 640px); } /* artworks are shown whole */
+@media (max-width: 900px) { .h-hero-fig.art img { aspect-ratio: auto; height: auto; } }
 .h-hero-fig figcaption { margin-top: 10px; font-size: 13px; color: var(--label); }
 .h-intro { margin: 0 0 20px; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--label); line-height: 1.5; }
 .h-intro b { color: var(--ink); font-weight: 700; }

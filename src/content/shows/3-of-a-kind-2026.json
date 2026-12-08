@@ -9,15 +9,19 @@
   "reception": "Saturday, Dec 12, 3–6 pm",
   "description": "Paintings by Kathrina O’Mahony, Marisa Slick and Michelle VanderLeur. The three women, all in their 80s or 90s, are the mothers of artists who have previously shown in the gallery.",
   "image": "../../assets/shows/3-of-a-kind-2026-kathrina-omahony-sunset.jpg",
-  "imageAlt": "Kathrina O’Mahony, a painting of a pink sunset over blue hills, with a church spire and rooftops in silhouette",
+  "imageAlt": "Painting by Kathrina O’Mahony of a pink sunset over blue hills, with a church spire and rooftops in silhouette",
+  "imageCaption": "Kathrina O’Mahony, Untitled",
+  "artworks": true,
   "gallery": [
     {
       "image": "../../assets/shows/3-of-a-kind-2026-marisa-slick-the-rock.jpg",
-      "alt": "Marisa Slick, The Rock, 2021: white surf breaking against a tall dark rock under a grey and violet sky"
+      "alt": "Painting by Marisa Slick of white surf breaking against a tall dark rock under a grey and violet sky",
+      "caption": "Marisa Slick, *The Rock*, 2021, acrylic on canvas, 12 x 12 inches"
     },
     {
-      "image": "../../assets/shows/3-of-a-kind-2026-michelle-vanderleur-manets-plum-brandy.jpg",
-      "alt": "Michelle VanderLeur, Manet’s Plum Brandy, 2025: a woman in a pink jacket and a dark hat leans her chin on her hand at a marble café table"
+      "image": "../../assets/shows/3-of-a-kind-2026-michelle-vanderleur-plum-brandy-after-manet.jpg",
+      "alt": "Drawing by Michelle VanderLeur of a woman in a pink jacket and a dark hat leaning her chin on her hand at a marble café table",
+      "caption": "Michelle VanderLeur, *Plum Brandy, after Manet*, 2025, graphite, colored pencil and watercolor pen on paper, 11 x 8.5 inches"
     }
   ],
   "artists": [
@@ -26,7 +30,27 @@
     "Michelle VanderLeur"
   ],
   "about": [
-    "Holland Tunnel Gallery is pleased to present an exhibition of paintings by Kathrina O’Mahony, Marisa Slick and Michelle VanderLeur. The three women, all in their 80s or 90s, are the mothers of artists who have previously shown in the gallery.",
-    "3 of a Kind is a wonderful example of artists continuing to create, learn, and to be inspired by the world around them. The exhibition opens on Saturday, December 12 with a reception from 3 to 6 pm."
-  ]
+    "Holland Tunnel Gallery is pleased to present an exhibition of paintings by Kathrina O’Mahony, Marisa Slick, and Michelle VanderLeur. The three women, all in their 80s or 90s, are the mothers of artists who have previously shown in the gallery. 3 of a Kind is a wonderful example of artists continuing to create, learn, and to be inspired by the world around them. The exhibition opens on Saturday, December 12 with a reception from 3 to 6 pm."
+  ],
+  "statements": [
+    {
+      "by": "Kathrina O’Mahony",
+      "paragraphs": [
+        "Kathrina O’Mahony is 92 years old, Irish, a mother of eight, and continues to be curious and creative. She devoted her life to raising her family, but her generosity extended throughout the community, always finding ways to help others, including young people pursuing their artistic dreams. Through it all, O’Mahony found time for her own art, first in her little studio in the attic and later in a bedroom of her family home. Her paintings reflect her endless curiosity — from the Irish Famine and Queen Maeve to wars around the world or simply the beauty of flowers. Amazingly, at 92, her inquisitiveness and creativity are still going strong. She’s taught her daughter, the artist Julie Lindell, that it’s never too late to create, to learn, or to be inspired."
+      ]
+    },
+    {
+      "by": "Marisa Slick",
+      "paragraphs": [
+        "Born in Madrid, Spain, Marisa Slick is 92 years old, a self-taught painter, and lives in Beacon, NY. Often referencing historical locations and real landscapes in her paintings, Slick transforms her personal atlas of imagery into dreamscapes that evoke myths, Norse sagas, and the topographies of surrealist painting. Spires, dolmens, standing stones, and strange geological outcroppings are typically featured, and rise from rolling, hazy hillsides, or dark waters. Glowing skies, sometimes turbulent, complete her environments that are by turns peaceful, weird, even disquieting. Her brushwork can be detailed, swift and expressionistic, or carefully layered to create luministic effects. Slick has exhibited her work in a number of galleries and art spaces in the Hudson Valley."
+      ]
+    },
+    {
+      "by": "Michelle VanderLeur",
+      "paragraphs": [
+        "Michelle VanderLeur is 86, grew up in Rumson, NJ and blossomed as a painter in 2023 in her nursing home in Riverdale, NY. Her daughter Alexandra Limpert gave her books of paintings by Van Gogh, Renoir, Manet, and Marie Cassatt among others. VanderLeur was inspired to paint her own colorful interpretations of their artwork for the first time. Alexandra is a figurative metal sculptor and kinetic artist who lives in Brooklyn, NY. She is motivated to introduce more color to her new work."
+      ]
+    }
+  ],
+  "pressRelease": "/press/3-of-a-kind-2026.pdf"
 }

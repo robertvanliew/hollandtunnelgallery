@@ -24,8 +24,13 @@ const shows = defineCollection({
       about: z.array(z.string()).optional(), // Exhibitions page "About the show" paragraphs
       image: image().optional(),
       imageAlt: z.string().optional(),
-      // More photos for the show's page; each needs alt text (also used as the caption).
-      gallery: z.array(z.object({ image: image(), alt: z.string() })).optional(),
+      // The credit line under a picture: "Artist, *Title*, 2025, medium, size" (*…* sets the title in italics).
+      // Without one, the description (alt text) is shown instead.
+      imageCaption: z.string().optional(),
+      // Every picture is an artwork, shown whole (never cropped to fit a frame).
+      artworks: z.boolean().optional(),
+      // More photos for the show's page; each needs alt text, and may have a caption (as imageCaption).
+      gallery: z.array(z.object({ image: image(), alt: z.string(), caption: z.string().optional() })).optional(),
       // A short clip from the show (an .mp4 in /public), with a still to show before it plays.
       video: z.object({ src: z.string(), poster: image(), caption: z.string() }).optional(),
       // Everyone in the show by name. People with a profile are linked from their own profile's `shows`;

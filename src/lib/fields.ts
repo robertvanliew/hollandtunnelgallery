@@ -22,6 +22,8 @@ export interface ImageValue {
   alt: string;
   /** Optional layout hint some galleries use (e.g. the Rent photo grid: "wide", "tall", "wide tall"). */
   size?: string;
+  /** Optional credit line shown under the picture (show pages): "Artist, *Title*, year, medium, size". */
+  caption?: string;
 }
 
 interface Base {
@@ -36,7 +38,8 @@ export type Field =
   | (Base & { type: 'text' | 'textarea' | 'richtext' | 'url' | 'email' | 'tel' | 'date' | 'time' | 'number'; placeholder?: string })
   | (Base & { type: 'select'; options: { value: string; label: string }[] })
   | (Base & { type: 'checkbox' })
-  | (Base & { type: 'image' | 'images' | 'pdf' | 'hours' })
+  | (Base & { type: 'image' | 'images'; /** also ask for a caption (credit line) */ captions?: boolean })
+  | (Base & { type: 'pdf' | 'hours' })
   | (Base & { type: 'strings'; itemLabel: string })
   | (Base & { type: 'list'; itemLabel: string; fields: Field[]; /** key of the field shown as each item's title */ summary?: string })
   | (Base & { type: 'group'; fields: Field[] });
