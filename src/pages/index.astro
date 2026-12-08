@@ -15,12 +15,13 @@ import { onView, shortDate, longDate } from '../lib/onview';
 import { eventNode } from '../lib/jsonld';
 import { captionHtml } from '../lib/caption';
 import {
-  EMAIL, PHONE, PHONE_TEL, ADDRESS, ADDRESS_LINE, CITY_REGION, CITY_LINE, AREA_SHORT, GALLERY_INFO, HOURS, SOCIAL,
+  EMAIL, PHONE_TEL, ADDRESS, CITY_REGION, GALLERY_INFO, HOURS,
   SOCIAL_URLS, AND_BY_APPOINTMENT, openLine,
 } from '../lib/site';
-import { hasOpenDays, hoursShort, hoursSentence, hoursWithAppointment, openingHoursSpecification } from '../lib/hours';
+import { hasOpenDays, hoursShort, hoursSentence, openingHoursSpecification } from '../lib/hours';
 import { loadArchive } from '../lib/people';
-import PaintedMap from '../components/PaintedMap.astro';
+import PlanVisit from '../components/PlanVisit.astro';
+import { maps, GEO, placeGoogle } from '../lib/maps';
 const ov = await onView();
 const show = ov?.show;
 const badge = !ov ? '' :
@@ -34,24 +35,10 @@ const metaDescription = ov?.status === 'current'
   : ov?.status === 'upcoming'
   ? `${NAME}: ${show!.title} opens ${longDate(show!.startDate)}. Contemporary art, music, film and events at ${where}. Since 1997.`
   : `${NAME}: contemporary art, music, film and events at ${where}.${shortHours ? ` ${shortHours}${hasOpenDays(HOURS) && HOURS.byAppointment ? ' and by appointment' : ''}.` : ''} Since 1997.`;
-// Map links, built from the address. "+" for spaces, as the map apps write them.
-const plus = (s: string) => encodeURIComponent(s).replace(/%20/g, '+');
-const apple = (s: string) => plus(s).replace(/%2C/g, ',');
-const dirQuery = [ADDRESS.streetAddress, ADDRESS.addressLocality, ADDRESS.addressRegion, ADDRESS.postalCode].join(' ');
-const maps = `https://www.google.com/maps/dir/?api=1&destination=${plus(dirQuery)}`;
-const appleMaps = `https://maps.apple.com/?daddr=${apple(ADDRESS_LINE)}`;
-// The address itself opens the exact spot (not directions): Apple Maps on Apple devices, Google Maps elsewhere.
-// The pin's coordinates are the gallery's spot on the painted map; update them (and the map) if the gallery moves.
-const GEO = { latitude: 41.50177, longitude: -74.01141 };
-const placeGoogle = `https://www.google.com/maps/search/?api=1&query=${plus(ADDRESS_LINE)}`;
-const placeApple = `https://maps.apple.com/?address=${apple(ADDRESS_LINE)}&ll=${GEO.latitude},${GEO.longitude}&q=${plus(NAME)}`;
 // "Is it open?" FAQ: the hours sentence from gallery.json.
 const openSentence = hasOpenDays(HOURS)
   ? `Yes. The gallery is open ${hoursSentence(HOURS)}${AND_BY_APPOINTMENT}, at ${ADDRESS.streetAddress} in ${CITY_REGION}.`
   : `The gallery is open ${HOURS.byAppointment ? 'by appointment' : 'for events'} at ${ADDRESS.streetAddress} in ${CITY_REGION}.`;
-const mapPhotos = home.visit.mapPhotos.map((p) => ({
-  src: assetImage(p.image.src), alt: p.image.alt, tab: p.tab, caption: p.caption, ...(p.focus ? { focus: p.focus } : {}),
-}));
 // Storefront photos as plain JPEGs at stable URLs, so Google can use them as images of the place.
 const SITE = 'https://www.hollandtunnelgallery.com';
 const [frontJpg, doorsJpg] = await Promise.all([
@@ -307,40 +294,7 @@ const concerts = (soon.length ? soon : lately).slice(0, 2).map((s) => ({
   </section>
 
   <!-- Visit -->
-  <section class="h-section" id="visit">
-    <div class="h-wrap h-visit">
-      <div>
-        <h2 class="h-h2">{home.visit.heading}</h2>
-        <dl class="h-facts">
-          <dt>Address</dt><dd><a href={placeGoogle} data-addr-link data-apple={placeApple}>{ADDRESS_LINE}</a>{GALLERY_INFO.area && <><br /><span>{GALLERY_INFO.area}</span></>}</dd>
-          <dt>Hours</dt><dd>{hoursWithAppointment(HOURS)}</dd>
-          <dt>Admission</dt><dd>{GALLERY_INFO.admission}</dd>
-          <dt hidden>This weekend</dt>
-          <dd data-wx hidden aria-live="polite">
-            <ul class="h-wx-list"></ul>
-            <a class="h-wx-more" href="https://forecast.weather.gov/MapClick.php?lat=41.5018&lon=-74.0114">Full forecast from the National Weather Service →</a>
-          </dd>
-          <dt>Contact</dt><dd><a href={`mailto:${EMAIL}`} data-contact="visit">{EMAIL}</a><br /><a href={`tel:${PHONE_TEL}`}>{PHONE}</a>{SOCIAL.map((s) => <><br /><a href={s.url}>{s.handle || s.label}</a></>)}</dd>
-        </dl>
-        {home.visit.aside && <p class="h-aside" set:html={home.visit.aside} />}
-      </div>
-      <figure class="h-map">
-        <PaintedMap label="Holland Tunnel" mapsUrl={placeGoogle} appleUrl={placeApple} directionsGoogle={maps} directionsApple={appleMaps}
-          photos={mapPhotos} />
-        <figcaption class="h-map-card">
-          <div>
-            <p class="h-kicker">{NAME}</p>
-            <p class="h-map-addr"><a href={placeGoogle} data-addr-link data-apple={placeApple}>{ADDRESS.streetAddress}</a><span>{CITY_LINE}{AREA_SHORT && ` · ${AREA_SHORT}`}</span></p>
-            <p class="h-map-open"><span class="dot" aria-hidden="true"></span>{openLine()}</p>
-          </div>
-          <div class="h-map-links">
-            <a class="h-btn h-btn--ink" href={maps}>Google Maps</a>
-            <a class="h-btn h-btn--line" href={appleMaps}>Apple Maps</a>
-          </div>
-        </figcaption>
-      </figure>
-    </div>
-  </section>
+  <PlanVisit />
 
   <!-- FAQ: short, factual answers that search engines and AI assistants can quote -->
   <section class="h-section h-ruled">
@@ -386,12 +340,7 @@ const concerts = (soon.length ? soon : lately).slice(0, 2).map((s) => ({
 </script>
 <script>
   import '../scripts/home-motion.ts';
-  import '../scripts/weekend-weather.ts';
 </script>
-<script is:inline>
-  // Address links open Apple Maps on iPhone, iPad and Mac (the app those visitors use); Google Maps elsewhere.
-  if (/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent))
-    document.querySelectorAll('[data-addr-link]').forEach(function (a) { a.href = a.getAttribute('data-apple'); });
-</script>
+
 <script src="/js/site.js" is:inline defer></script>
 </Base>

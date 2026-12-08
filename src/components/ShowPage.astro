@@ -6,6 +6,7 @@ import Base from '../layouts/Base.astro';
 import Breadcrumb from './artists/Breadcrumb.astro';
 import Lightbox from './Lightbox.astro';
 import Share from './Share.astro';
+import PlanVisit from './PlanVisit.astro';
 import ArtistCard from './artists/ArtistCard.astro';
 import { loadArchive, truncate, type Show } from '../lib/people';
 import { breadcrumbs, eventNode } from '../lib/jsonld';
@@ -69,7 +70,7 @@ const jsonld = {
       {(onNow || s.ticketUrl || s.pressRelease) && (
         <p style="margin-top:18px;display:flex;flex-wrap:wrap;gap:10px">
           {s.ticketUrl && onNow && <a class="btn" href={s.ticketUrl} rel="noopener">Tickets &amp; RSVP</a>}
-          {onNow && <a class={s.ticketUrl ? 'btn ghost' : 'btn'} href="/#visit">Plan your visit</a>}
+          {onNow && <a class={s.ticketUrl ? 'btn ghost' : 'btn'} href="#visit">Plan your visit</a>}
           {s.pressRelease && <a class="btn ghost" href={s.pressRelease}>Press release (PDF)</a>}
         </p>
       )}
@@ -172,5 +173,6 @@ const jsonld = {
       )}
     </section>
   )}
+  <PlanVisit class="show-visit" />
   <Lightbox />
 </Base>

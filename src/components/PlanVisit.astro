@@ -1,0 +1,66 @@
+---
+// "Plan your visit": address, hours, admission, this weekend's weather, contact, and the painted map with
+// its photos. One section, shared by the home page and every exhibition and event page (id="visit").
+// Text and map photos come from src/data/pages/home.json (admin: "Home page"); the address, hours and
+// contact details from src/data/gallery.json.
+import '../styles/home.css';
+import PaintedMap from './PaintedMap.astro';
+import home from '../data/pages/home.json';
+import { assetImage } from '../lib/assets';
+import { EMAIL, PHONE, PHONE_TEL, ADDRESS, ADDRESS_LINE, CITY_LINE, AREA_SHORT, GALLERY_INFO, HOURS, SOCIAL, openLine } from '../lib/site';
+import { hoursWithAppointment } from '../lib/hours';
+import { maps, appleMaps, placeGoogle, placeApple } from '../lib/maps';
+
+interface Props {
+  /** Extra class on the section, e.g. "h-ruled" for a top rule. */
+  class?: string;
+}
+const { class: cls } = Astro.props;
+const NAME = GALLERY_INFO.name;
+const mapPhotos = home.visit.mapPhotos.map((p) => ({
+  src: assetImage(p.image.src), alt: p.image.alt, tab: p.tab, caption: p.caption, ...(p.focus ? { focus: p.focus } : {}),
+}));
+---
+<section class:list={['h-section', cls]} id="visit">
+  <div class="h-wrap h-visit">
+    <div>
+      <h2 class="h-h2">{home.visit.heading}</h2>
+      <dl class="h-facts">
+        <dt>Address</dt><dd><a href={placeGoogle} data-addr-link data-apple={placeApple}>{ADDRESS_LINE}</a>{GALLERY_INFO.area && <><br /><span>{GALLERY_INFO.area}</span></>}</dd>
+        <dt>Hours</dt><dd>{hoursWithAppointment(HOURS)}</dd>
+        <dt>Admission</dt><dd>{GALLERY_INFO.admission}</dd>
+        <dt hidden>This weekend</dt>
+        <dd data-wx hidden aria-live="polite">
+          <ul class="h-wx-list"></ul>
+          <a class="h-wx-more" href="https://forecast.weather.gov/MapClick.php?lat=41.5018&lon=-74.0114">Full forecast from the National Weather Service →</a>
+        </dd>
+        <dt>Contact</dt><dd><a href={`mailto:${EMAIL}`} data-contact="visit">{EMAIL}</a><br /><a href={`tel:${PHONE_TEL}`}>{PHONE}</a>{SOCIAL.map((s) => <><br /><a href={s.url}>{s.handle || s.label}</a></>)}</dd>
+      </dl>
+      {home.visit.aside && <p class="h-aside" set:html={home.visit.aside} />}
+    </div>
+    <figure class="h-map">
+      <PaintedMap label="Holland Tunnel" mapsUrl={placeGoogle} appleUrl={placeApple} directionsGoogle={maps} directionsApple={appleMaps}
+        photos={mapPhotos} />
+      <figcaption class="h-map-card">
+        <div>
+          <p class="h-kicker">{NAME}</p>
+          <p class="h-map-addr"><a href={placeGoogle} data-addr-link data-apple={placeApple}>{ADDRESS.streetAddress}</a><span>{CITY_LINE}{AREA_SHORT && ` · ${AREA_SHORT}`}</span></p>
+          <p class="h-map-open"><span class="dot" aria-hidden="true"></span>{openLine()}</p>
+        </div>
+        <div class="h-map-links">
+          <a class="h-btn h-btn--ink" href={maps}>Google Maps</a>
+          <a class="h-btn h-btn--line" href={appleMaps}>Apple Maps</a>
+        </div>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<script>
+  import '../scripts/weekend-weather.ts';
+</script>
+<script is:inline>
+  // Address links open Apple Maps on iPhone, iPad and Mac (the app those visitors use); Google Maps elsewhere.
+  if (/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent))
+    document.querySelectorAll('[data-addr-link]').forEach(function (a) { a.href = a.getAttribute('data-apple'); });
+</script>
