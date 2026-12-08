@@ -204,7 +204,9 @@ main:has(> .h-join:last-child) + .site-foot { margin-top: 0; }
    The show title is the page's largest paint, so it is never hidden: it only starts slightly low. */
 html.motion:not(.hm-timeout) :is(.h-intro, .h-badge, .h-lede, .h-note, .h-hero-text > div:last-child, .h-head,
   .h-program li, .h-shows li, .h-artists > div:first-child, .h-chips li, .h-key, .h-story > div:first-child, .h-quote,
-  .h-timeline li, .h-rent-text, .h-visit > div:first-child, .h-map, .h-faq-wrap > *, .h-join-in > *) { opacity: 0; transform: translateY(18px); }
+  .h-timeline li, .h-rent-text, .h-section:not(.show-visit) .h-visit > div:first-child, .h-section:not(.show-visit) .h-map,
+  .h-faq-wrap > *, .h-join-in > *) { opacity: 0; transform: translateY(18px); }
+/* (Show pages reuse "Plan your visit" without the home motion script, so it is never hidden there.) */
 html.motion:not(.hm-timeout) :is(.h-hero-fig picture, .h-hero-fig > img, .h-rent-pics picture) { clip-path: inset(100% 0 0 0); }
 html.motion:not(.hm-timeout) .h-title { transform: translateY(.16em); }
 
