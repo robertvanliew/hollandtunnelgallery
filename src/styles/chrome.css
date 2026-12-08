@@ -156,3 +156,6 @@ a:hover { color: var(--orange); }
 }
 @keyframes cd-in { from { opacity: 0; transform: translateY(16px); } }
 @keyframes cd-fade { from { opacity: 0; } }
+
+/* No long-press "Save image" on phones, no dragging pictures off the page (see Base.astro). */
+img { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; }

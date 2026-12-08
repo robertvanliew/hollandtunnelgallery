@@ -134,6 +134,15 @@ const imageMeta = ogImageMeta ?? (cardKey ? { width: 1200, height: 630, alt: `${
       import '../scripts/motion.ts';
     </script>
     <script is:inline>
+      // The artists' pictures: no "Save image" menu on right-click or long-press, and no dragging them
+      // off the page. (This stops casual saving only; a screenshot still works.)
+      (function () {
+        var isPic = function (t) { return t && t.closest && t.closest('img, picture, .lb-stage'); };
+        document.addEventListener('contextmenu', function (e) { if (isPic(e.target)) e.preventDefault(); });
+        document.addEventListener('dragstart', function (e) { if (isPic(e.target)) e.preventDefault(); });
+      })();
+    </script>
+    <script is:inline>
       // Anything marked data-until="YYYY-MM-DD" (e.g. "closes Oct 11") hides itself once that day has
       // passed in Newburgh, even if the site hasn't been rebuilt since.
       (function () {

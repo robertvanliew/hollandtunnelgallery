@@ -115,7 +115,8 @@
     const label = () => {
       const a = items[index];
       img.alt = a.dataset.alt ?? '';
-      cap.textContent = a.dataset.alt ?? '';
+      // data-cap: the credit line, escaped on the server (only <em> for titles). Otherwise the plain alt text.
+      if (a.dataset.cap) cap.innerHTML = a.dataset.cap; else cap.textContent = a.dataset.alt ?? '';
       count.textContent = `${index + 1} / ${items.length}`;
       preload(index + 1); preload(index - 1);
     };
