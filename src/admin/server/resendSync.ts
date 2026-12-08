@@ -27,10 +27,49 @@ export async function allSegment(): Promise<string | null> {
   return data.id;
 }
 
+/** Brings website signups that reached Resend but not the list into the list (for example people who
+ *  signed up before the database was connected, or while it was briefly unreachable). Only addresses
+ *  the list has never held, and that are not on the do-not-email list, are added: someone deleted or
+ *  unsubscribed in the panel is never brought back. Reads every contact, not one segment, because early
+ *  signups were saved with no segment. */
+export async function pullSignups() {
+  const r = resend();
+  if (!r) return 0;
+  const found: { email: string; first_name: string; last_name: string; created_at: string }[] = [];
+  let after: string | undefined;
+  for (let page = 0; page < 200; page++) {
+    const { data, error } = await r.contacts.list({ limit: 100, ...(after ? { after } : {}) } as any);
+    if (error || !data) break;
+    for (const c of data.data)
+      if (!c.unsubscribed) found.push({ email: c.email.trim().toLowerCase(), first_name: c.first_name ?? '', last_name: c.last_name ?? '', created_at: c.created_at });
+    if (!data.has_more || !data.data.length) break;
+    after = data.data[data.data.length - 1].id;
+  }
+  await setSetting('resend_pull_at', new Date().toISOString());
+  if (!found.length) return 0;
+  const added = await q(
+    `INSERT INTO subscribers (email, first_name, last_name, source, created_at, resend_state)
+     SELECT f.email, f.first_name, f.last_name, 'Website signup', COALESCE(f.created_at::timestamptz, now()), 'subscribed'
+     FROM jsonb_to_recordset($1::jsonb) AS f(email text, first_name text, last_name text, created_at text)
+     WHERE NOT EXISTS (SELECT 1 FROM suppression s WHERE s.email = f.email)
+     ON CONFLICT (email) DO NOTHING RETURNING email`,
+    [JSON.stringify(found)],
+  );
+  return added.length;
+}
+
+/** pullSignups, at most every few minutes (the Mailing list page calls this as it opens). */
+export async function pullSignupsIfStale(minutes = 5) {
+  const last = await getSetting<string | null>('resend_pull_at', null);
+  if (last && Date.now() - Date.parse(last) < minutes * 60_000) return 0;
+  return pullSignups();
+}
+
 /** Pulls unsubscribes made in Resend back into the list. */
 export async function reconcile() {
   const r = resend();
   if (!r) return 0;
+  await pullSignups().catch((e) => console.error('[resend] signups not pulled', e));
   const segmentId = await allSegment();
   let after: string | undefined;
   const unsub: string[] = [];

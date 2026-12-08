@@ -15,7 +15,7 @@ import { readForPanel, saveImage, savePdf } from '../../../admin/server/files';
 import * as subs from '../../../admin/server/subscribers';
 import * as nl from '../../../admin/server/newsletters';
 import * as inq from '../../../admin/server/inquiries';
-import { checkPush, isDirty, startPush, reconcile } from '../../../admin/server/resendSync';
+import { checkPush, isDirty, pullSignupsIfStale, startPush, reconcile } from '../../../admin/server/resendSync';
 import { runBackup } from '../../../admin/server/backup';
 import { resend } from '../../../admin/server/mail';
 import { env } from '../../../admin/server/env';
@@ -179,6 +179,7 @@ on('GET', 'website-picker', async () => {
 
 on('GET', 'subscribers', async ({ url }) => {
   const p = url.searchParams;
+  if (resend()) await pullSignupsIfStale().catch((e) => console.error('[resend] signups not pulled', e));
   const [list, counts, groups] = await Promise.all([
     subs.list({ search: p.get('search') ?? '', status: p.get('status') ?? '', group: Number(p.get('group')) || undefined, offset: Number(p.get('offset')) || 0 }),
     subs.counts(),
