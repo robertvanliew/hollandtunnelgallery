@@ -231,7 +231,16 @@ export function formToShow(form: Raw, kind: ShowKind, prev: Raw = {}): Raw {
       'statements',
       ((form.statements ?? []) as Raw[])
         .filter((s) => clean(s.by))
-        .map((s) => ({ by: clean(s.by), ...(clean(s.title) ? { title: clean(s.title) } : {}), paragraphs: paras(clean(s.text)) })),
+        .map((s) => {
+          // The panel has no photo field for statements: keep a photo already in the file (matched by name).
+          const old = ((prev.statements ?? []) as Raw[]).find((p) => p.by === clean(s.by));
+          return {
+            by: clean(s.by),
+            ...(clean(s.title) ? { title: clean(s.title) } : {}),
+            paragraphs: paras(clean(s.text)),
+            ...(old?.photo ? { photo: old.photo, ...(old.photoAlt ? { photoAlt: old.photoAlt } : {}) } : {}),
+          };
+        }),
     );
     set('program', ((form.program ?? []) as Raw[]).filter((p) => clean(p.date) || clean(p.text)).map((p) => ({ date: clean(p.date), text: clean(p.text) })));
     set(

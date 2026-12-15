@@ -13,6 +13,7 @@
     <img class="lb-img" alt="" decoding="async" />
   </div>
   <p class="lb-cap" aria-live="polite"></p>
+  <aside class="lb-person" aria-label="About the person in this photo"></aside>
   <p class="lb-count" aria-hidden="true"></p>
   <button class="lb-btn lb-close" type="button" aria-label="Close">
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="square"/></svg>
@@ -40,8 +41,11 @@
   .lb-stage { position: absolute; inset: 0; touch-action: pan-y; }
   .lb-img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; will-change: transform, clip-path;
     user-select: none; -webkit-user-drag: none; box-shadow: none; }
-  .lb-cap { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(720px, calc(100vw - 140px));
+  /* --lb-panel: width taken by the person panel on wide screens (0 when there is none). */
+  .lb-cap { position: absolute; left: calc((100vw - var(--lb-panel, 0px)) / 2); bottom: 18px; transform: translateX(-50%);
+    width: min(720px, calc(100vw - var(--lb-panel, 0px) - 140px));
     margin: 0; text-align: center; font-size: 14px; line-height: 1.45; color: #e8e4e1; opacity: 0; transition: opacity .25s ease; }
+  .lb-desc { display: block; margin-top: 6px; font-size: 13px; line-height: 1.5; color: #c9c2be; }
   .lb-rights { display: block; margin-top: 4px; font-size: 12px; color: #a59d99; }
   .lb-count { position: absolute; left: 22px; top: 20px; margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .14em; color: #bdb5b1; opacity: 0; transition: opacity .25s ease; }
   .lb-btn { position: absolute; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 0;
@@ -51,11 +55,40 @@
   .lb-btn:focus-visible { outline: 3px solid var(--orange, #E75D18); outline-offset: 2px; }
   @media (hover: hover) and (pointer: fine) { .lb-btn:hover { background: var(--orange, #E75D18); } }
   .lb-close { top: 12px; right: 12px; }
-  .lb-prev, .lb-next { top: 50%; margin-top: -24px; }
-  .lb-prev { left: 12px; } .lb-next { right: 12px; }
+  .lb-prev, .lb-next { top: var(--lb-arrow-y, 50%); margin-top: -24px; } /* level with the photo's middle */
+  .lb-prev { left: 12px; } .lb-next { right: calc(12px + var(--lb-panel, 0px)); }
+
+  /* Who's in this photo: a short profile beside the picture (wide screens), a compact row under the
+     caption (phones). Filled from the page's <template data-lb-person> for the photo's data-person. */
+  .lb-person { position: absolute; top: 0; right: 0; bottom: 0; width: var(--lb-panel, 0px); box-sizing: border-box;
+    padding: 88px 32px 32px; overflow-y: auto; background: #181615; color: #e8e4e1;
+    visibility: hidden; opacity: 0; transform: translateX(28px);
+    transition: opacity .3s ease, transform .5s cubic-bezier(.32,.72,0,1), visibility 0s linear .5s; }
+  .lb.is-in.has-person .lb-person { visibility: visible; opacity: 1; transform: none; transition-delay: .08s, .08s, 0s; }
+  .lbp-thumb { display: block; width: 96px; height: 96px; object-fit: cover; margin: 0 0 22px; }
+  .lbp-name { margin: 0; font: 400 34px/1 var(--display, sans-serif); letter-spacing: .04em; color: #fff; text-wrap: balance; }
+  .lbp-meta { margin: 10px 0 0; font: 600 12px/1.5 var(--body, sans-serif); letter-spacing: .12em; text-transform: uppercase; color: #bdb5b1; }
+  .lbp-bio { margin: 18px 0 0; font-size: 15px; line-height: 1.6; color: #e8e4e1; }
+  .lbp-seen { margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: #bdb5b1; }
+  .lbp-cta { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; margin-top: 26px; padding: 0 20px;
+    background: #f3efec; color: #141210; font: 600 15px/1 var(--body, sans-serif); text-decoration: none;
+    transition: background-color .2s ease, color .2s ease, transform .16s cubic-bezier(.23,1,.32,1); }
+  .lbp-cta svg { transition: transform .25s cubic-bezier(.23,1,.32,1); }
+  .lbp-cta:active { transform: scale(.97); }
+  .lbp-cta:focus-visible, .lbp-row:focus-visible { outline: 3px solid var(--orange, #E75D18); outline-offset: 3px; }
+  @media (hover: hover) and (pointer: fine) {
+    .lbp-cta:hover { background: var(--orange, #E75D18); color: #fff; }
+    .lbp-cta:hover svg { transform: translateX(3px); }
+  }
+  .lbp-row { display: inline-flex; align-items: center; gap: 12px; max-width: 100%; margin-top: 14px; padding: 6px 16px 6px 6px;
+    background: rgba(255,255,255,.09); color: #fff; text-align: left; text-decoration: none; }
+  .lbp-row img { flex: none; width: 44px; height: 44px; object-fit: cover; }
+  .lbp-row b { display: block; font-size: 14px; font-weight: 600; }
+  .lbp-row span span { display: block; font-size: 12px; color: #ffa070; }
+  .lbp-row:active { background: rgba(255,255,255,.16); }
   .lb.is-in .lb-btn, .lb.is-in .lb-cap, .lb.is-in .lb-count { opacity: 1; }
   .lb.is-single .lb-prev, .lb.is-single .lb-next, .lb.is-single .lb-count { display: none; }
-  @media (max-width: 640px) { .lb-prev, .lb-next { top: auto; bottom: 64px; margin: 0; } .lb-cap { bottom: 20px; width: calc(100vw - 32px); } }
+  @media (max-width: 640px) { .lb-cap { bottom: 20px; width: calc(100vw - 32px); } }
   html.lb-lock { overflow: hidden; }
 </style>
 
@@ -73,15 +106,63 @@
     let index = 0;
     let busy = false;
 
+    // Who's in this photo: the page renders one <template data-lb-person="key"> per person; a photo link
+    // names its person with data-person. Wide screens show the panel beside the photo, phones a compact
+    // row under the caption.
+    const panel = dlg.querySelector<HTMLElement>('.lb-person')!;
+    const WIDE = () => innerWidth >= 1024;
+    const PANEL_W = 360;
+    const personOf = (a: HTMLAnchorElement) =>
+      a.dataset.person ? document.querySelector<HTMLTemplateElement>(`template[data-lb-person="${CSS.escape(a.dataset.person)}"]`) : null;
+    const escHtml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+    const ARROW = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="square"/></svg>';
+    /** The caption's HTML: the credit line and description, plus (on phones) the person row. */
+    const capHtml = (a: HTMLAnchorElement) => {
+      let html = a.dataset.cap ?? escHtml(a.dataset.alt ?? '');
+      const t = personOf(a);
+      if (t && !WIDE()) {
+        const d = t.dataset;
+        html += `<br><a class="lbp-row" href="${escHtml(d.href!)}">${d.thumb ? `<img src="${escHtml(d.thumb)}" alt="" width="44" height="44">` : ''}` +
+          `<span><b>${escHtml(d.name!)}</b><span>${escHtml(d.cta!)} →</span></span></a>`;
+      }
+      return html;
+    };
+    const panelWidth = (a: HTMLAnchorElement) => (WIDE() && personOf(a) ? PANEL_W : 0);
+
     /** Where the photo sits when fully open: as large as fits, centered, never upscaled past 1.0. */
     const finalRect = (a: HTMLAnchorElement) => {
       const w = Number(a.dataset.w), h = Number(a.dataset.h);
-      const maxW = innerWidth - PAD() * 2, maxH = innerHeight - (innerWidth < 640 ? 150 : 120);
+      const pw = panelWidth(a);
+      dlg!.style.setProperty('--lb-panel', `${pw}px`);
+      const areaW = innerWidth - pw;
+      const base = innerWidth < 640 ? 150 : 120;
+      // A long caption (a photo's full description) gets room of its own, so it never covers the photo:
+      // measure it at its real width, then fit the photo in the space above it.
+      const probe = cap.cloneNode() as HTMLElement;
+      probe.style.cssText = 'position:fixed;visibility:hidden;opacity:0;transform:none;left:0;bottom:auto;top:0';
+      probe.style.setProperty('--lb-panel', `${pw}px`);
+      probe.innerHTML = capHtml(a);
+      document.body.append(probe);
+      const reserve = probe.offsetHeight + (innerWidth < 640 ? 20 : 18) + 20;
+      probe.remove();
+      {
+        // Usual case: centered, as before. Kept only when the caption fits below the photo.
+        const maxW = areaW - PAD() * 2, maxH = innerHeight - base;
+        const s = Math.min(maxW / w, maxH / h, 1.6);
+        const fw = w * s, fh = h * s;
+        const y = (innerHeight - fh) / 2 - (innerWidth < 640 ? 30 : 6);
+        if (y + fh <= innerHeight - reserve) return { x: (areaW - fw) / 2, y, w: fw, h: fh };
+      }
+      const top = innerWidth < 640 ? 76 : 20; // clear of the close button on phones
+      const maxW = areaW - PAD() * 2, maxH = innerHeight - reserve - top;
       const s = Math.min(maxW / w, maxH / h, 1.6);
       const fw = w * s, fh = h * s;
-      return { x: (innerWidth - fw) / 2, y: (innerHeight - fh) / 2 - (innerWidth < 640 ? 30 : 6), w: fw, h: fh };
+      // Photo and description read as one block: the photo sits just above its caption, the block centered.
+      const y = top + (maxH - fh) * 0.8;
+      return { x: (areaW - fw) / 2, y, w: fw, h: fh };
     };
     const place = (r: { x: number; y: number; w: number; h: number }) => {
+      dlg!.style.setProperty('--lb-arrow-y', `${Math.round(r.y + r.h / 2)}px`);
       img.style.width = `${r.w}px`; img.style.height = `${r.h}px`;
       img.style.left = `${r.x}px`; img.style.top = `${r.y}px`;
     };
@@ -117,7 +198,11 @@
       const a = items[index];
       img.alt = a.dataset.alt ?? '';
       // data-cap: the credit line, escaped on the server (only <em> for titles). Otherwise the plain alt text.
-      if (a.dataset.cap) cap.innerHTML = a.dataset.cap; else cap.textContent = a.dataset.alt ?? '';
+      cap.innerHTML = capHtml(a);
+      const t = personOf(a);
+      const wide = !!t && WIDE();
+      dlg!.classList.toggle('has-person', wide);
+      if (wide) panel.replaceChildren(t!.content.cloneNode(true)); else panel.replaceChildren();
       count.textContent = `${index + 1} / ${items.length}`;
       preload(index + 1); preload(index - 1);
     };
@@ -126,7 +211,8 @@
       if (busy) return;
       busy = true;
       const group = a.closest('[data-lb-group]');
-      items = Array.from((group ?? document).querySelectorAll<HTMLAnchorElement>('[data-lb]'));
+      // A photo inside its own [data-lb-group] opens alone; the page's other photos page through each other.
+      items = Array.from((group ?? document).querySelectorAll<HTMLAnchorElement>('[data-lb]')).filter((x) => group || !x.closest('[data-lb-group]'));
       index = items.indexOf(a);
       dlg!.classList.toggle('is-single', items.length < 2);
       const f = finalRect(a);
@@ -204,6 +290,17 @@
       if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
       e.preventDefault();
       open(a);
+    });
+    // A person link that points into this page (a statement) closes the viewer first, then scrolls there.
+    dlg.addEventListener('click', async (e) => {
+      const link = (e.target as Element).closest?.<HTMLAnchorElement>('.lbp-cta, .lbp-row');
+      const hash = link?.getAttribute('href');
+      if (!hash?.startsWith('#')) return;
+      e.preventDefault();
+      await close();
+      const target = document.getElementById(hash.slice(1));
+      target?.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
+      history.replaceState(null, '', hash);
     });
     dlg.querySelector('.lb-close')!.addEventListener('click', close);
     dlg.querySelector('.lb-prev')!.addEventListener('click', () => go(-1));

@@ -39,7 +39,7 @@ const shows = defineCollection({
       // Dated happenings within the show: opening, talks, performances, closing.
       program: z.array(z.object({ date: z.string(), text: z.string() })).optional(),
       // Curator's and artists' statements, each under its own heading.
-      statements: z.array(z.object({ by: z.string(), title: z.string().optional(), paragraphs: z.array(z.string()) })).optional(),
+      statements: z.array(z.object({ by: z.string(), title: z.string().optional(), paragraphs: z.array(z.string()), photo: image().optional(), photoAlt: z.string().optional(), photoCaption: z.string().optional() })).optional(),
       // Reviews and articles about the show.
       press: z.array(z.object({ title: z.string(), outlet: z.string(), url: z.string().url() })).optional(),
       // Added by the admin panel; all optional, so older files stay valid.

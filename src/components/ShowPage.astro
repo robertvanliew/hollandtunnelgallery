@@ -8,9 +8,10 @@ import Lightbox from './Lightbox.astro';
 import Share from './Share.astro';
 import PlanVisit from './PlanVisit.astro';
 import ArtistCard from './artists/ArtistCard.astro';
-import { loadArchive, truncate, type Show } from '../lib/people';
+import { heroImage, htgYears, lifeYears, loadArchive, rolesLine, truncate, type Show } from '../lib/people';
 import { breadcrumbs, eventNode } from '../lib/jsonld';
 import { captionHtml } from '../lib/caption';
+import { SITE_URL } from '../lib/site';
 import '../styles/artists.css';
 
 interface Props { show: Show }
@@ -32,6 +33,95 @@ const full = (img: ImageMetadata) => getImage({ src: img, width: Math.min(img.wi
 const heroFull = s.image ? await full(s.image) : null;
 const galleryFull = await Promise.all((s.gallery ?? []).map((g) => full(g.image)));
 const plain = (t: string) => t.replace(/\*/g, '');
+// Photos beside artists' statements (a portrait of the artist, not an artwork): enlarge with the caption,
+// then the full description, so visitors and search engines both learn who and what it shows.
+const statementFull = await Promise.all((s.statements ?? []).map((st) => (st.photo ? full(st.photo) : null)));
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const photoCap = (st: NonNullable<Show['statements']>[number]) =>
+  esc(st.photoCaption ?? st.by) + (st.photoAlt ? `<span class="lb-desc">${esc(st.photoAlt)}</span>` : '');
+// Who's in this photo: the photo viewer's side panel (see Lightbox.astro). Each enlargeable photo names one
+// person (the artist of an artwork, the sitter of a portrait); the panel previews them and links to their
+// profile, or to their statement on this page while they have no profile yet.
+const slugify = (t: string) =>
+  t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const stId = (by: string) => `st-${slugify(by)}`;
+interface Card { key: string; name: string; href: string; cta: string; thumb?: string; meta: string; bio: string; seen?: string }
+const cards = new Map<string, Card>(); // by display name
+const thumbOf = async (src?: ImageMetadata | null) =>
+  src ? (await getImage({ src, width: 192, height: 192, fit: 'cover', format: 'webp' })).src : undefined;
+for (const p of published) {
+  const yrs = htgYears(p, a);
+  cards.set(p.name, {
+    key: p.slug, name: p.name, href: p.url!, cta: 'View profile',
+    thumb: await thumbOf(heroImage(p, a)?.src),
+    meta: [rolesLine(p), lifeYears(p)].filter(Boolean).join(' · '),
+    bio: truncate(p.bio_short, 240),
+    seen: yrs.length ? `At Holland Tunnel ${yrs.length > 3 ? `${yrs[0]}–${yrs[yrs.length - 1]}, ${p.showIds.length} shows` : yrs.join(', ')}` : undefined,
+  });
+}
+for (const st of s.statements ?? []) {
+  const p = a.findByName(st.by);
+  if (cards.has(st.by) || (p && cards.has(p.name))) continue;
+  cards.set(st.by, {
+    key: stId(st.by), name: st.by, href: `#${stId(st.by)}`, cta: 'Read the full statement',
+    thumb: await thumbOf(st.photo),
+    meta: `${s.isMusic ? 'In' : 'Exhibiting in'} ${s.title}, ${s.year}`,
+    bio: truncate(st.paragraphs.join(' '), 240),
+  });
+}
+/** The person a photo shows: the earliest name of anyone with a card in the caption, else in the alt text. */
+const personIn = (...texts: (string | undefined)[]) => {
+  for (const t of texts) {
+    if (!t) continue;
+    let best: Card | undefined, at = Infinity;
+    for (const c of cards.values()) { const i = t.indexOf(c.name); if (i >= 0 && i < at) { at = i; best = c; } }
+    if (best) return best;
+  }
+  return undefined;
+};
+const heroPerson = s.image ? personIn(s.imageCaption, s.imageAlt) : undefined;
+const galleryPeople = (s.gallery ?? []).map((g) => personIn(g.caption, g.alt));
+const statementPeople = (s.statements ?? []).map((st) => cards.get(st.by) ?? personIn(st.by));
+const usedCards = [...new Set([heroPerson, ...galleryPeople, ...statementPeople].filter((c): c is Card => !!c))];
+/** Enlarged view: the credit line, then the full description of the picture when the caption is shorter. */
+const withDesc = (caption: string | undefined, alt: string) =>
+  captionHtml(caption ?? alt) + (caption && plain(caption) !== alt ? `<span class="lb-desc">${esc(alt)}</span>` : '');
+
+// Search: every photo as an ImageObject, linked to the show page. Artworks carry their creator, a credit
+// line and the copyright notice (Google Images shows these); portraits say who they are about.
+const pageId = `${new URL(s.url, SITE_URL).href}#event`;
+const personNode = (name: string) => {
+  const c = cards.get(name);
+  return { '@type': 'Person', name, ...(c && !c.href.startsWith('#') ? { url: new URL(c.href, SITE_URL).href } : {}) };
+};
+const artworkNode = (img: { src: string; attributes: Record<string, unknown> } | null, caption: string | undefined, alt: string, who?: Card) =>
+  img ? [{
+    '@type': 'ImageObject',
+    contentUrl: new URL(img.src, SITE_URL).href,
+    caption: plain(caption ?? alt),
+    description: alt,
+    ...(who ? (s.artworks
+      ? { creator: personNode(who.name), creditText: who.name, copyrightNotice: `© ${who.name}. All rights reserved.` }
+      : { about: personNode(who.name) }) : {}),
+    isPartOf: { '@id': pageId },
+  }] : [];
+const photoNodes = [
+  ...(s.image ? artworkNode(heroFull, s.imageCaption, s.imageAlt!, heroPerson) : []),
+  ...(s.gallery ?? []).flatMap((g, i) => artworkNode(galleryFull[i], g.caption, g.alt, galleryPeople[i])),
+  ...(s.statements ?? []).flatMap((st, i) => {
+    const img = statementFull[i];
+    if (!img || !st.photo) return [];
+    return [{
+      '@type': 'ImageObject',
+      contentUrl: new URL(img.src, SITE_URL).href,
+      name: st.photoCaption ?? st.by,
+      caption: st.photoCaption ?? st.by,
+      description: st.photoAlt,
+      about: personNode(st.by),
+      isPartOf: { '@id': pageId },
+    }];
+  }),
+];
 // Artworks: the enlarged view adds "© <artist>. All rights reserved." under the credit line. The artist is
 // the caption's first part when it names someone in the show, otherwise "the artist".
 const rights = (caption?: string) => {
@@ -51,6 +141,7 @@ const jsonld = {
   '@graph': [
     eventNode(s, { image: share?.src, performers: people }),
     breadcrumbs([['Home', '/'], [section.name, section.href], [s.title, s.url]]),
+    ...photoNodes,
   ],
 };
 ---
@@ -88,7 +179,7 @@ const jsonld = {
     {s.image && (
       <figure class:list={['hero-fig', { art: s.artworks }]}>
         <a href={heroFull!.src} data-lb data-w={s.image.width} data-h={s.image.height} data-alt={plain(s.imageCaption ?? s.imageAlt!)}
-          data-cap={captionHtml(s.imageCaption ?? s.imageAlt!) + rights(s.imageCaption)} aria-label={`Enlarge: ${plain(s.imageCaption ?? s.imageAlt!)}`}>
+          data-cap={withDesc(s.imageCaption, s.imageAlt!) + rights(s.imageCaption)} data-person={heroPerson?.key} aria-label={`Enlarge: ${plain(s.imageCaption ?? s.imageAlt!)}`}>
           <Picture src={s.image} alt={s.imageAlt!} formats={['avif', 'webp']} widths={[480, 800, 1200]}
             sizes="(max-width: 960px) calc(100vw - 32px), 560px" loading="eager" fetchpriority="high" />
         </a>
@@ -105,9 +196,18 @@ const jsonld = {
             {s.about.map((t, i) => <p class={i === 0 ? 'lede' : undefined}>{t}</p>)}
           </>
         )}
-        {s.statements?.map((st) => (
-          <article class="st-statement">
+        {s.statements?.map((st, i) => (
+          <article class="st-statement" id={stId(st.by)}>
             <h3>{st.by}{st.title && <span>{st.title}</span>}</h3>
+            {st.photo && (
+              <figure class="st-photo" data-lb-group>
+                <a href={statementFull[i]!.src} data-lb data-w={st.photo.width} data-h={st.photo.height} data-alt={st.photoCaption ?? st.by}
+                  data-cap={photoCap(st)} data-person={statementPeople[i]?.key} aria-label={`Enlarge photo: ${st.photoCaption ?? st.by}`}>
+                  <Picture src={st.photo} alt={st.photoAlt ?? st.by} widths={[320, 640, 960]} sizes="(max-width: 700px) calc(100vw - 32px), 320px" formats={['avif', 'webp']} loading="lazy" decoding="async" />
+                </a>
+                {st.photoCaption && <figcaption>{st.photoCaption}</figcaption>}
+              </figure>
+            )}
             {st.paragraphs.map((t) => <p>{t}</p>)}
           </article>
         ))}
@@ -147,7 +247,7 @@ const jsonld = {
             <li>
               <figure>
                 <a href={galleryFull[i].src} data-lb data-w={g.image.width} data-h={g.image.height} data-alt={plain(g.caption ?? g.alt)}
-                  data-cap={captionHtml(g.caption ?? g.alt) + rights(g.caption)} aria-label={`Enlarge: ${plain(g.caption ?? g.alt)}`}>
+                  data-cap={withDesc(g.caption, g.alt) + rights(g.caption)} data-person={galleryPeople[i]?.key} aria-label={`Enlarge: ${plain(g.caption ?? g.alt)}`}>
                   <Picture src={g.image} alt={g.alt} formats={['avif', 'webp']} widths={[400, 700, 1000]}
                     sizes="(max-width: 700px) calc(100vw - 32px), (max-width: 1100px) 45vw, 360px" loading="lazy" decoding="async" />
                 </a>
@@ -174,5 +274,15 @@ const jsonld = {
     </section>
   )}
   <PlanVisit class="show-visit" />
+  {usedCards.map((c) => (
+    <template data-lb-person={c.key} data-name={c.name} data-href={c.href} data-cta={c.cta} data-thumb={c.thumb}>
+      {c.thumb && <img class="lbp-thumb" src={c.thumb} alt="" width="96" height="96" />}
+      <h2 class="lbp-name">{c.name}</h2>
+      {c.meta && <p class="lbp-meta">{c.meta}</p>}
+      <p class="lbp-bio">{c.bio}</p>
+      {c.seen && <p class="lbp-seen">{c.seen}</p>}
+      <a class="lbp-cta" href={c.href}>{c.cta}<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="square"/></svg></a>
+    </template>
+  ))}
   <Lightbox />
 </Base>
