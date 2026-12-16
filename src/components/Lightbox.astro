@@ -345,6 +345,7 @@
       const hash = link?.getAttribute('href');
       if (!hash?.startsWith('#')) return;
       e.preventDefault();
+      document.dispatchEvent(new Event('htg:jump')); // offers "Back to where you were" (scripts/back-jump.ts)
       await close();
       const target = document.getElementById(hash.slice(1));
       target?.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });

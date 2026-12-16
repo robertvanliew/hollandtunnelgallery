@@ -168,3 +168,14 @@ img { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; }
 /* live Open sign (src/scripts/open-sign.ts): green when open right now, grey when closed today */
 .dot.is-live { background: #3DBE6B !important; box-shadow: 0 0 0 3px rgba(61, 190, 107, .25); }
 .dot.is-shut { background: #8A8280 !important; }
+
+/* "Back to where you were" (scripts/back-jump.ts): after a jump to a statement or another spot on a page */
+.back-jump { position: fixed; left: max(16px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 60;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px 0 14px;
+  background: var(--ink); color: #fff; border: 1px solid rgba(255, 255, 255, .35); font: 600 15px/1 var(--body); cursor: pointer;
+  opacity: 0; transform: translateY(8px);
+  transition: opacity .2s ease, transform .2s var(--ease-out, ease-out), background-color .15s; }
+.back-jump.is-in { opacity: 1; transform: none; }
+.back-jump:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .back-jump:hover { background: #333; } }
+@media print { .back-jump { display: none; } }
