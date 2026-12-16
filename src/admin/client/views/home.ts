@@ -17,18 +17,18 @@ function signCard() {
           card.setAttribute('aria-busy', 'true');
           try {
             draw(await api<SignView>('open-sign', { method: 'POST', body: { state: value } }));
-            toast(value === 'auto' ? 'The website follows the regular hours again.' : 'Done. The website shows it within a minute.');
+            toast(value === 'auto' ? 'Back on automatic: the sign follows your opening hours.' : 'Done. The website shows it within a minute.');
           } catch (e) { fail(e); } finally { card.removeAttribute('aria-busy'); }
         },
       }, h('b', null, label), h('span', null, sub));
     clear(card).append(
       h('h2', null, 'Website sign'),
-      h('p', { class: 'help' }, 'The line at the top of every page of the website. It goes back to the regular hours by itself.'),
-      h('p', { class: 'sign-now' }, h('span', { class: `sign-dot${state === 'closed' ? ' off' : ''}`, 'aria-hidden': 'true' }), 'The website says: ', h('b', null, v.line)),
+      h('p', { class: 'help' }, 'The line at the top of every page. It turns itself on and off with your opening hours, so you don’t need to do anything. Use the other two buttons only when plans change; they switch back to automatic by themselves.'),
+      h('p', { class: 'sign-now' }, h('span', { class: `sign-dot${v.line.startsWith('Closed') ? ' off' : ''}`, 'aria-hidden': 'true' }), 'The website says: ', h('b', null, v.line)),
       h('div', { class: 'sign-opts', role: 'group', 'aria-label': 'Website sign' },
-        opt('open', 'We’re open now', v.sign?.state === 'open' ? `Until ${v.until}` : 'Until closing time today'),
-        opt('closed', 'Closed today', v.sign?.state === 'closed' ? 'Until midnight' : 'If you can’t open as planned'),
-        opt('auto', 'Regular hours', 'Open and closed by the hours you set')),
+        opt('auto', 'Automatic', 'Open and closed by your hours'),
+        opt('open', 'Open now', v.sign?.state === 'open' ? `Until ${v.until}` : 'Opening at an extra time'),
+        opt('closed', 'Closed today', v.sign?.state === 'closed' ? 'Until midnight' : 'Can’t open as planned')),
     );
   };
   card.append(h('h2', null, 'Website sign'), h('p', { class: 'help' }, 'Loading…'));

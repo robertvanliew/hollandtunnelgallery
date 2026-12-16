@@ -18,7 +18,7 @@ function render() {
     el.textContent = line?.text ?? regular[i];
     const dot = el.parentElement?.querySelector('[data-open-dot]');
     dot?.classList.toggle('is-live', !!line?.live);
-    dot?.classList.toggle('is-shut', s?.state === 'closed');
+    dot?.classList.toggle('is-shut', !!line && !line.live);
   });
 }
 

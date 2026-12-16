@@ -27,7 +27,7 @@ const parse = (t: string) => {
   const [h, m] = t.split(':').map(Number);
   return { h: h || 0, m: m || 0 };
 };
-const clock = (t: string, withMeridiem: boolean) => {
+export const clock = (t: string, withMeridiem: boolean) => {
   const { h, m } = parse(t);
   const h12 = h % 12 === 0 ? 12 : h % 12;
   const mer = h < 12 || h === 24 ? 'am' : 'pm';

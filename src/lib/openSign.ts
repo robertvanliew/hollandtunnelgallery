@@ -1,7 +1,7 @@
 // The live Open sign: what the status bar (every page) and Plan your visit say about being open right now.
 // Paulien flips it from the admin panel's Home screen ("We're open now" / "Closed today" / "Regular hours");
 // with no flip, the regular hours decide. Shared by the server (api/open, the admin) and the browser.
-import { DAYS, type Hours } from './hours';
+import { DAYS, clock, type Hours } from './hours';
 
 export type SignState = 'open' | 'closed';
 /** Stored in the settings table under "open_sign". `until` is epoch ms; the sign switches itself off then. */
@@ -63,10 +63,28 @@ export const activeSign = (s: Sign | null | undefined, now = Date.now()): Sign |
 export const clockAt = (ms: number) =>
   new Date(ms).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit' }).replace(':00', '').replace(/\s?([AP])M/, (_, x) => ` ${x.toLowerCase()}m`);
 
-/** The words the website shows, or null to keep the regular-hours line. */
+/** When the gallery next opens by its regular hours: "today at 1 pm", "tomorrow at 1 pm", "Saturday at 1 pm".
+ *  Null when it has no regular open days (by appointment only). */
+export function nextOpening(h: Hours, now = new Date()) {
+  const { day, minutes } = nyNow(now);
+  const today = DAYS.indexOf(day);
+  for (let i = 0; i <= 7; i++) { // through the same weekday next week
+    const d = DAYS[(today + i) % 7];
+    const s = h.days[d];
+    if (!s || (i === 0 && minutes >= mins(s.opens))) continue;
+    const name = i === 0 ? 'today' : i === 1 ? 'tomorrow' : d[0].toUpperCase() + d.slice(1);
+    return `${name} at ${clock(s.opens, true)}`;
+  }
+  return null;
+}
+
+/** The words the website shows, or null to keep the regular-hours line. With no flip from the admin, the
+ *  regular hours run it on their own: "Open now until 5 pm" while open, "Closed now · Opens Saturday at 1 pm"
+ *  the rest of the week. */
 export function signLine(sign: Sign | null, h: Hours, now = new Date()): { text: string; live: boolean } | null {
   if (sign?.state === 'open') return { text: `Open now until ${clockAt(sign.until)}. Come on in`, live: true };
   if (sign?.state === 'closed') return { text: 'Closed today', live: false };
   if (openBySchedule(h, now)) return { text: `Open now until ${clockAt(untilFor('open', h, now))}`, live: true };
-  return null;
+  const next = nextOpening(h, now);
+  return next ? { text: `Closed now · Opens ${next}`, live: false } : null;
 }
