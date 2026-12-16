@@ -143,6 +143,32 @@ const imageMeta = ogImageMeta ?? (cardKey ? { width: 1200, height: 630, alt: `${
       })();
     </script>
     <script is:inline>
+      // Links to other sites (Instagram, Google Maps, the weather service...) open in a new tab, so the
+      // gallery's page stays open behind them. Screen readers hear "opens in a new tab". Links added later
+      // (by scripts) are caught on click. Mark a link data-same-tab to opt out.
+      (function () {
+        var home = location.hostname.replace(/^www\./, '');
+        var off = function (a) {
+          if (!a || a.hasAttribute('data-same-tab') || a.hasAttribute('download')) return false;
+          if (!/^https?:$/.test(a.protocol)) return false;
+          return a.hostname.replace(/^www\./, '') !== home;
+        };
+        var mark = function (a) {
+          if (!off(a) || a.target === '_blank') return;
+          a.target = '_blank';
+          a.rel = ((a.rel || '') + ' noopener').trim();
+          if (!a.querySelector('.vh')) {
+            var s = document.createElement('span');
+            s.className = 'vh';
+            s.textContent = ' (opens in a new tab)';
+            a.appendChild(s);
+          }
+        };
+        document.querySelectorAll('a[href]').forEach(mark);
+        document.addEventListener('click', function (e) { mark(e.target.closest && e.target.closest('a[href]')); }, true);
+      })();
+    </script>
+    <script is:inline>
       // Anything marked data-until="YYYY-MM-DD" (e.g. "closes Oct 11") hides itself once that day has
       // passed in Newburgh, even if the site hasn't been rebuilt since.
       (function () {

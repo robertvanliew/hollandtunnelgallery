@@ -102,9 +102,15 @@ a:hover { color: var(--orange); }
 .nl-row input { flex: 1; min-width: 0; font: 500 14px var(--body); padding: 10px; border: 0; }
 .nl-row button { font: 400 24px/1 var(--display); letter-spacing: .06em; background: var(--orange); color: #fff; border: 0; padding: 0 16px; cursor: pointer; }
 .nl-row button:hover { background: #fff; color: var(--ink); }
-.foot-note { max-width: var(--max); margin: 30px auto 0; font-size: 12px; color: #8E8883; }
-.foot-note { display: flex; flex-wrap: wrap; gap: 4px 28px; border-top: 1px solid #2c2c2c; padding-top: 16px; }
+/* Bottom line: legal on the left, the site credit on the right; one quiet tone, links lift on hover */
+.foot-note { max-width: var(--max); margin: 36px auto 0; padding-top: 20px; border-top: 1px solid #2c2c2c; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px 32px; font-size: 13px; line-height: 1.5; color: #9A938E; }
 .foot-note p { margin: 0; }
+.foot-legal { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 0; }
+.foot-legal > * + *::before { content: "·"; margin: 0 10px; color: #5A5552; }
+.site-foot .foot-note a { color: #D9D5D2; text-decoration-color: #5A5552; transition: color .15s, text-decoration-color .15s; }
+.site-foot .foot-note a:hover { color: #fff; text-decoration-color: var(--orange); }
+.foot-preview { color: #7A7470; }
+@media (max-width: 600px) { .foot-note { flex-direction: column; gap: 14px; } .foot-legal { flex-direction: column; gap: 6px; } .foot-legal > * + *::before { content: none; } }
 
 @media (max-width: 960px) { .foot-grid { grid-template-columns: 1fr 1fr; } .foot-logo { grid-column: 1 / -1; } }
 /* touch screens: footer links get a full 44px tap height */

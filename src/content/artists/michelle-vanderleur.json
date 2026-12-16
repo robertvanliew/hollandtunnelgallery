@@ -1,0 +1,87 @@
+{
+  "name": "Michelle VanderLeur",
+  "slug": "michelle-vanderleur",
+  "also_known_as": [],
+  "kind": "visual artist",
+  "roles": [
+    "painter"
+  ],
+  "born": "",
+  "died": "",
+  "education": [],
+  "collections": [],
+  "awards_residencies": [],
+  "teaching": [],
+  "press": [],
+  "recordings_or_publications": [],
+  "links": {
+    "website": "",
+    "instagram": "",
+    "wikipedia": "",
+    "wikidata": "",
+    "bandcamp": "",
+    "spotify": "",
+    "youtube": "",
+    "other": []
+  },
+  "shows": [
+    "3-of-a-kind-2026"
+  ],
+  "based_in": "Riverdale, NY",
+  "origin": "Rumson, NJ",
+  "bio_short": "Michelle VanderLeur is an 86-year-old painter who grew up in Rumson, NJ, and began painting in 2023 in Riverdale, NY, making her own colorful versions of works by Van Gogh, Renoir, Manet and Mary Cassatt.",
+  "bio_long": "Michelle VanderLeur is 86. She grew up in Rumson, New Jersey, and came into her own as a painter in 2023, at her nursing home in Riverdale, New York.\n\nHer daughter, the sculptor Alexandra Limpert, gave her books of paintings by Van Gogh, Renoir, Manet and Mary Cassatt, among others. Inspired by them, VanderLeur began making her own colorful interpretations of their work, often in graphite, colored pencil and watercolor pen on paper, as in Plum Brandy, after Manet (2025).\n\nIn 2026 she exhibited in 3 of a Kind at Holland Tunnel Gallery in Newburgh, alongside Kathrina O’Mahony and Marisa Slick.",
+  "practice": "Colorful interpretations of paintings by Impressionist and Post-Impressionist artists, in graphite, colored pencil and watercolor pen on paper.",
+  "career_timeline": [
+    {
+      "year": "",
+      "event": "Grows up in Rumson, NJ"
+    },
+    {
+      "year": "2023",
+      "event": "Begins painting, in Riverdale, NY"
+    },
+    {
+      "year": "2025",
+      "event": "Plum Brandy, after Manet"
+    },
+    {
+      "year": "2026",
+      "event": "3 of a Kind, Holland Tunnel Revisited, Newburgh"
+    }
+  ],
+  "selected_exhibitions": [
+    {
+      "year": "2026",
+      "title": "3 of a Kind",
+      "venue": "Holland Tunnel Revisited",
+      "city": "Newburgh, NY"
+    }
+  ],
+  "collaborators_and_connections": [
+    {
+      "name": "Alexandra Limpert",
+      "relation": "Her daughter, a sculptor"
+    },
+    {
+      "name": "Kathrina O’Mahony",
+      "relation": "Co-exhibitor, 3 of a Kind (2026)"
+    },
+    {
+      "name": "Marisa Slick",
+      "relation": "Co-exhibitor, 3 of a Kind (2026)"
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "evidence": "From the artist statement for 3 of a Kind, published on the exhibition page.",
+    "sources": [
+      "https://www.hollandtunnelgallery.com/exhibitions/3-of-a-kind-2026"
+    ]
+  },
+  "open_questions": [
+    "Year of birth (86 in 2026)"
+  ],
+  "image": "../../assets/shows/3-of-a-kind-2026-michelle-vanderleur-plum-brandy-after-manet.jpg",
+  "imageAlt": "Drawing by Michelle VanderLeur of a woman in a pink jacket and a dark hat leaning her chin on her hand at a marble café table"
+}

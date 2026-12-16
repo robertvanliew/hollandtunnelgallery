@@ -103,6 +103,9 @@ const artists = defineCollection({
         shows: list(reference('shows')),
         image: image().optional(),
         imageAlt: z.string().optional(),
+        // Where to centre the profile photo when it is cropped to a square frame (CSS object-position,
+        // e.g. "72% 45%"). Set it for photos of the artist; leave it out for artworks, which are shown whole.
+        imageFocus: z.string().regex(/^\d{1,3}% \d{1,3}%$/).optional(),
         // Artist film (shown on the profile and screened on school visits). YouTube, Vimeo or an .mp4.
         video: z
           .object({

@@ -11,6 +11,8 @@ import { assetImage } from '../lib/assets';
 import page from '../data/pages/rent.json';
 import rentals from '../data/rentals.json';
 import Lightbox from '../components/Lightbox.astro';
+import PhotoPanels from '../components/PhotoPanels.astro';
+import { rightsLine } from '../lib/imageRights';
 
 // Page texts: src/data/pages/rent.json ("Rent page" in the admin panel). The space itself (description,
 // rates, what’s included, photos): src/data/rentals.json ("Rental spaces"). This page shows the first space.
@@ -22,6 +24,15 @@ const PHOTOS = space.photos.map((p) => ({ src: assetImage(p.src), alt: p.alt, cl
 
 // Full-size versions for the photo viewer (WebP, never wider than the original).
 const FULL = await Promise.all(PHOTOS.map((p) => getImage({ src: p.src, width: Math.min(p.src.width, 1800), format: 'webp' })));
+// The photo viewer's side panel: these photos show the space itself, so it previews the studio and links to
+// the booking form (see src/lib/photoPanel.ts).
+const escH = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const studio = {
+  key: 'studio', kicker: 'This space', title: 'The studio for rent',
+  meta: `900 sq ft · 2nd floor · ${ADDRESS.streetAddress}`,
+  text: 'A second-floor studio in an 1860 warehouse in Newburgh: wide wooden floors, tall ceilings, large windows and a sliding barn door. By the hour or by the month.',
+  people: [], href: '#inquire', cta: 'Check availability',
+};
 const share = await getImage({ src: heroImg, width: 1200, format: 'jpg' });
 const url = `${SITE_URL}/rent`;
 const jsonld = {
@@ -129,13 +140,14 @@ const jsonld = {
       <div class="gallery" data-lb-group>
         {PHOTOS.map((p, i) => (
           <figure class={p.cls}>
-            <a href={FULL[i].src} data-lb data-w={p.src.width} data-h={p.src.height} data-alt={p.alt} aria-label={`Open photo: ${p.alt}`}>
+            <a href={FULL[i].src} data-lb data-w={p.src.width} data-h={p.src.height} data-alt={p.alt} data-cap={escH(p.alt) + rightsLine()} aria-label={`Open photo: ${p.alt}`}>
               <Picture src={p.src} alt={p.alt} formats={['avif', 'webp']} widths={[480, 900, 1500]}
                 sizes={p.cls?.includes('wide') ? '(max-width: 760px) 100vw, 640px' : '(max-width: 760px) 50vw, 320px'} loading="lazy" decoding="async" />
             </a>
           </figure>
         ))}
       </div>
+      <PhotoPanels cards={[]} context={studio} />
       <Lightbox />
     </div>
   </section>

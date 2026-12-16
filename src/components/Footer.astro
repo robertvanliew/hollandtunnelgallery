@@ -43,8 +43,10 @@ const noteLines = GALLERY_INFO.footerNote.split(/\r?\n/).map((l) => l.trim()).fi
     </form>
   </div>
   <div class="foot-note">
-    <p>© {new Date().getFullYear()} {GALLERY_INFO.name}</p>
-    <p>Website design, development &amp; SEO by <a href="https://www.robertvanliew.com/" rel="noopener" target="_blank">Robert Van Liew</a></p>
-    {!PUBLIC_SITE && <p>Concept preview. Not a public page.</p>}
+    <p class="foot-legal">
+      <span>© {new Date().getFullYear()} {GALLERY_INFO.name}</span><span>Artworks © the artists</span><a href="/image-use">Image use &amp; credits</a>
+      {!PUBLIC_SITE && <span class="foot-preview">Concept preview, not public</span>}
+    </p>
+    <p class="foot-credit">Website design, development &amp; SEO by <a href="https://www.robertvanliew.com/" rel="noopener" target="_blank">Robert Van Liew<span class="vh"> (opens in a new tab)</span></a></p>
   </div>
 </footer>

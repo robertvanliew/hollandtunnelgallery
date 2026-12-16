@@ -13,7 +13,7 @@
     <img class="lb-img" alt="" decoding="async" />
   </div>
   <p class="lb-cap" aria-live="polite"></p>
-  <aside class="lb-person" aria-label="About the person in this photo"></aside>
+  <aside class="lb-person" aria-label="About this photo"></aside>
   <p class="lb-count" aria-hidden="true"></p>
   <button class="lb-btn lb-close" type="button" aria-label="Close">
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="square"/></svg>
@@ -43,10 +43,13 @@
     user-select: none; -webkit-user-drag: none; box-shadow: none; }
   /* --lb-panel: width taken by the person panel on wide screens (0 when there is none). */
   .lb-cap { position: absolute; left: calc((100vw - var(--lb-panel, 0px)) / 2); bottom: 18px; transform: translateX(-50%);
-    width: min(720px, calc(100vw - var(--lb-panel, 0px) - 140px));
-    margin: 0; text-align: center; font-size: 14px; line-height: 1.45; color: #e8e4e1; opacity: 0; transition: opacity .25s ease; }
-  .lb-desc { display: block; margin-top: 6px; font-size: 13px; line-height: 1.5; color: #c9c2be; }
-  .lb-rights { display: block; margin-top: 4px; font-size: 12px; color: #a59d99; }
+    /* A short measure, and lines balanced so no line ends on a stray word or two */
+    width: min(600px, calc(100vw - var(--lb-panel, 0px) - 140px));
+    margin: 0; text-align: center; font-size: 16px; line-height: 1.5; color: #fff; text-wrap: balance; opacity: 0; transition: opacity .25s ease; }
+  .lb-desc { display: block; margin-top: 8px; font-size: 15px; line-height: 1.55; color: #d6d0cc; text-wrap: balance; }
+  .lb-rights { display: block; margin-top: 8px; font-size: 13px; color: #b5aeaa; }
+  .lb-rights a { color: #d9d2ce; text-underline-offset: 3px; }
+  @media (hover: hover) and (pointer: fine) { .lb-rights a:hover { color: #fff; } }
   .lb-count { position: absolute; left: 22px; top: 20px; margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .14em; color: #bdb5b1; opacity: 0; transition: opacity .25s ease; }
   .lb-btn { position: absolute; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 0;
     background: rgba(17, 17, 17, .6); color: #fff; cursor: pointer; opacity: 0;
@@ -80,6 +83,27 @@
     .lbp-cta:hover { background: var(--orange, #E75D18); color: #fff; }
     .lbp-cta:hover svg { transform: translateX(3px); }
   }
+  /* Several people in one photo: stacked, each shorter. */
+  .lbp-kicker { margin: 0 0 12px; font: 600 12px/1.4 var(--body, sans-serif); letter-spacing: .14em; text-transform: uppercase; color: #ffa070; }
+  .lb-person.is-multi .lbp-one { display: grid; grid-template-columns: 64px 1fr; gap: 0 16px; padding: 18px 0; border-top: 1px solid rgba(255,255,255,.1); }
+  .lb-person.is-multi .lbp-one:first-of-type { border-top: 0; padding-top: 4px; }
+  .lb-person.is-multi .lbp-thumb { grid-row: span 4; width: 64px; height: 64px; margin: 0; }
+  .lb-person.is-multi .lbp-name { font-size: 26px; }
+  .lb-person.is-multi .lbp-meta { margin-top: 6px; }
+  .lb-person.is-multi .lbp-bio { margin-top: 8px; font-size: 14px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .lb-person.is-multi .lbp-seen { display: none; }
+  .lb-person.is-multi .lbp-cta { grid-column: 2; justify-self: start; min-height: 0; margin-top: 10px; padding: 0; background: none; color: #ffa070; font-size: 14px; }
+  @media (hover: hover) and (pointer: fine) { .lb-person.is-multi .lbp-cta:hover { background: none; color: #fff; } }
+  /* The show or event a photo belongs to, and who is in it. */
+  .lbp-people { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 2px; }
+  .lbp-people a, .lbp-people div { display: flex; align-items: center; gap: 12px; padding: 6px; color: #fff; text-decoration: none; }
+  .lbp-people a { transition: background-color .2s ease; }
+  @media (hover: hover) and (pointer: fine) { .lbp-people a:hover { background: rgba(255,255,255,.08); } }
+  .lbp-people a:focus-visible { outline: 3px solid var(--orange, #E75D18); outline-offset: 1px; }
+  .lbp-people img, .lbp-ph { flex: none; width: 44px; height: 44px; object-fit: cover; }
+  .lbp-ph { display: grid; place-items: center; background: #2a2725; color: #bdb5b1; font: 400 22px/1 var(--display, sans-serif); }
+  .lbp-people b { display: block; font-size: 15px; font-weight: 600; }
+  .lbp-people span span { display: block; font-size: 12px; color: #bdb5b1; }
   .lbp-row { display: inline-flex; align-items: center; gap: 12px; max-width: 100%; margin-top: 14px; padding: 6px 16px 6px 6px;
     background: rgba(255,255,255,.09); color: #fff; text-align: left; text-decoration: none; }
   .lbp-row img { flex: none; width: 44px; height: 44px; object-fit: cover; }
@@ -88,7 +112,7 @@
   .lbp-row:active { background: rgba(255,255,255,.16); }
   .lb.is-in .lb-btn, .lb.is-in .lb-cap, .lb.is-in .lb-count { opacity: 1; }
   .lb.is-single .lb-prev, .lb.is-single .lb-next, .lb.is-single .lb-count { display: none; }
-  @media (max-width: 640px) { .lb-cap { bottom: 20px; width: calc(100vw - 32px); } }
+  @media (max-width: 640px) { .lb-cap { bottom: 20px; width: calc(100vw - 32px); font-size: 15px; } .lb-desc { font-size: 14px; } }
   html.lb-lock { overflow: hidden; }
 </style>
 
@@ -112,22 +136,34 @@
     const panel = dlg.querySelector<HTMLElement>('.lb-person')!;
     const WIDE = () => innerWidth >= 1024;
     const PANEL_W = 360;
-    const personOf = (a: HTMLAnchorElement) =>
-      a.dataset.person ? document.querySelector<HTMLTemplateElement>(`template[data-lb-person="${CSS.escape(a.dataset.person)}"]`) : null;
+    /** The photo's panel: the people it names (data-person, space-separated), else the show, event or place it
+     *  belongs to (data-context, or the page's one <template data-lb-context>). */
+    const panelOf = (a: HTMLAnchorElement): { people: HTMLTemplateElement[]; context: HTMLTemplateElement | null } | null => {
+      const people = (a.dataset.person ?? '').split(/\s+/).filter(Boolean)
+        .map((k) => document.querySelector<HTMLTemplateElement>(`template[data-lb-person="${CSS.escape(k)}"]`))
+        .filter((t): t is HTMLTemplateElement => !!t);
+      if (people.length) return { people, context: null };
+      const context = a.dataset.context
+        ? document.querySelector<HTMLTemplateElement>(`template[data-lb-context="${CSS.escape(a.dataset.context)}"]`)
+        : document.querySelector<HTMLTemplateElement>('template[data-lb-context]');
+      return context ? { people: [], context } : null;
+    };
     const escHtml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
     const ARROW = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="square"/></svg>';
     /** The caption's HTML: the credit line and description, plus (on phones) the person row. */
     const capHtml = (a: HTMLAnchorElement) => {
       let html = a.dataset.cap ?? escHtml(a.dataset.alt ?? '');
-      const t = personOf(a);
-      if (t && !WIDE()) {
-        const d = t.dataset;
-        html += `<br><a class="lbp-row" href="${escHtml(d.href!)}">${d.thumb ? `<img src="${escHtml(d.thumb)}" alt="" width="44" height="44">` : ''}` +
-          `<span><b>${escHtml(d.name!)}</b><span>${escHtml(d.cta!)} →</span></span></a>`;
+      const p = panelOf(a);
+      if (p && !WIDE()) {
+        for (const t of p.people.length ? p.people : [p.context!]) {
+          const d = t.dataset;
+          html += `<br><a class="lbp-row" href="${escHtml(d.href!)}">${d.thumb ? `<img src="${escHtml(d.thumb)}" alt="" width="44" height="44">` : ''}` +
+            `<span><b>${escHtml(d.name!)}</b><span>${escHtml(d.cta!)} →</span></span></a>`;
+        }
       }
       return html;
     };
-    const panelWidth = (a: HTMLAnchorElement) => (WIDE() && personOf(a) ? PANEL_W : 0);
+    const panelWidth = (a: HTMLAnchorElement) => (WIDE() && panelOf(a) ? PANEL_W : 0);
 
     /** Where the photo sits when fully open: as large as fits, centered, never upscaled past 1.0. */
     const finalRect = (a: HTMLAnchorElement) => {
@@ -199,10 +235,22 @@
       img.alt = a.dataset.alt ?? '';
       // data-cap: the credit line, escaped on the server (only <em> for titles). Otherwise the plain alt text.
       cap.innerHTML = capHtml(a);
-      const t = personOf(a);
-      const wide = !!t && WIDE();
+      const p = panelOf(a);
+      const wide = !!p && WIDE();
       dlg!.classList.toggle('has-person', wide);
-      if (wide) panel.replaceChildren(t!.content.cloneNode(true)); else panel.replaceChildren();
+      panel.classList.toggle('is-multi', wide && p!.people.length > 1);
+      if (!wide) panel.replaceChildren();
+      else if (p!.people.length > 1) {
+        const head = document.createElement('p');
+        head.className = 'lbp-kicker';
+        head.textContent = 'In this photo';
+        panel.replaceChildren(head, ...p!.people.map((t) => {
+          const one = document.createElement('section');
+          one.className = 'lbp-one';
+          one.append(t.content.cloneNode(true));
+          return one;
+        }));
+      } else panel.replaceChildren((p!.people[0] ?? p!.context!).content.cloneNode(true));
       count.textContent = `${index + 1} / ${items.length}`;
       preload(index + 1); preload(index - 1);
     };
@@ -293,7 +341,7 @@
     });
     // A person link that points into this page (a statement) closes the viewer first, then scrolls there.
     dlg.addEventListener('click', async (e) => {
-      const link = (e.target as Element).closest?.<HTMLAnchorElement>('.lbp-cta, .lbp-row');
+      const link = (e.target as Element).closest?.<HTMLAnchorElement>('.lbp-cta, .lbp-row, .lbp-people a');
       const hash = link?.getAttribute('href');
       if (!hash?.startsWith('#')) return;
       e.preventDefault();
@@ -306,7 +354,10 @@
     dlg.querySelector('.lb-prev')!.addEventListener('click', () => go(-1));
     dlg.querySelector('.lb-next')!.addEventListener('click', () => go(1));
     dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); }); // Esc
-    dlg.addEventListener('keydown', (e) => {
+    // On the document, not the dialog: paging rebuilds the side panel, and if focus was on a link in it,
+    // focus falls back to the page, where a listener on the dialog would no longer hear the arrow keys.
+    document.addEventListener('keydown', (e) => {
+      if (!dlg!.open) return;
       if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
     });

@@ -114,10 +114,10 @@ export const htgYears = (p: Person, a: Archive) => [...new Set(p.showIds.map((s)
 
 /** Profile hero image: the artist's own image, else the newest of their shows that has one. */
 export function heroImage(p: Person, a: Archive) {
-  if (p.image) return { src: p.image, alt: p.imageAlt! };
+  if (p.image) return { src: p.image, alt: p.imageAlt!, focus: p.imageFocus };
   for (const id of p.showIds) {
     const s = a.shows.get(id)!;
-    if (s.image) return { src: s.image, alt: s.imageAlt! };
+    if (s.image) return { src: s.image, alt: s.imageAlt!, focus: undefined };
   }
   return null;
 }

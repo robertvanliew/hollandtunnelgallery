@@ -21,6 +21,10 @@ import {
 import { hasOpenDays, hoursShort, hoursSentence, openingHoursSpecification } from '../lib/hours';
 import { loadArchive } from '../lib/people';
 import PlanVisit from '../components/PlanVisit.astro';
+import Lightbox from '../components/Lightbox.astro';
+import PhotoPanels from '../components/PhotoPanels.astro';
+import { showPanel, stId } from '../lib/photoPanel';
+import { imageObject, rightsLine } from '../lib/imageRights';
 import { maps, GEO, placeGoogle } from '../lib/maps';
 const ov = await onView();
 const show = ov?.show;
@@ -101,6 +105,47 @@ const jsonld = {
 };
 if (show) (jsonld["@graph"] as object[]).push(eventNode(show, { performers: ov!.people }));
 
+// The show's works, hero painting first. An exhibition of artworks shows every painting in its gallery too,
+// in a row that scrolls; any other show keeps its single photo. Each opens in the photo viewer, with who
+// made it or who is in it beside it (as on the show page), and each is an ImageObject for search.
+const heroPanel = show?.image ? await showPanel(show, await loadArchive(), false) : null;
+const escH = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const plain = (t: string) => t.replace(/\*/g, '');
+const works = show?.image ? await Promise.all([
+  { image: show.image, alt: show.imageAlt!, caption: show.imageCaption ?? show.imageAlt! },
+  ...(show.artworks ? (show.gallery ?? []).map((g) => ({ image: g.image, alt: g.alt, caption: g.caption ?? g.alt })) : []),
+].map(async (w) => {
+  const people = await heroPanel!.find(w.caption, w.alt);
+  const full = await getImage({ src: w.image, width: Math.min(w.image.width, 1200), format: 'webp' });
+  const by = show.artworks ? w.caption.split(',')[0].trim() : '';
+  const artist = by && (show.artists ?? []).includes(by) ? by : undefined;
+  const cap = captionHtml(w.caption) + (plain(w.caption) !== w.alt ? `<span class="lb-desc">${escH(w.alt)}</span>` : '') +
+    rightsLine(show.artworks ? (artist ?? 'the artist') : undefined);
+  return { ...w, people, full, artist, cap };
+})) : [];
+if (show) for (const w of works) {
+  const artistCard = w.artist ? heroPanel!.cards.get(w.artist) : undefined;
+  const ref = (c: { name: string; href: string }) => ({ name: c.name, url: new URL(c.href, SITE).href });
+  (jsonld["@graph"] as object[]).push(imageObject({
+    src: w.full.src, caption: plain(w.caption), description: w.alt,
+    artist: w.artist ? (artistCard ? ref(artistCard) : { name: w.artist }) : undefined,
+    about: w.artist ? undefined : w.people.map(ref),
+  }));
+}
+// "About the exhibition": the show's own text and the opening of each statement, while it's on or coming up.
+const lead = (t: string, max = 210) => {
+  const out: string[] = [];
+  for (const sen of t.split(/(?<=[.!?])\s+/)) { if (out.length && (out.join(' ') + ' ' + sen).length > max) break; out.push(sen); }
+  return out.join(' ');
+};
+const aboutShow = ov && ov.status !== 'between' && show ? {
+  text: show.about?.[0] ? lead(show.about[0], 420) : '',
+  voices: (show.statements ?? []).slice(0, 3).map((st) => ({
+    by: st.by, title: st.title, text: lead(st.paragraphs[0]),
+    profile: ov.people.find((p) => p.name === st.by)?.url ?? null, href: `${show.url}#${stId(st.by)}`,
+  })),
+} : null;
+
 // Recent shows: the newest exhibitions with a photo, after the one in the hero.
 const archive = await loadArchive();
 const recent = [...archive.shows.values()]
@@ -152,22 +197,60 @@ const concerts = (soon.length ? soon : lately).slice(0, 2).map((s) => ({
             </>
           )}
           <div class="h-btns">
-            <a class="h-btn" href={ov.status === 'between' ? show.url : '/exhibitions'}>See the show</a>
+            <a class="h-btn" href={show.url}>See the show</a>
             {ov.status === 'between'
               ? <a class="h-btn h-btn--line" href="#newsletter">Hear about the next opening</a>
               : <a class="h-btn h-btn--line" href={maps}>Get directions</a>}
           </div>
         </div>
       </div>
-      <figure class:list={['h-hero-fig', { art: show.artworks }]}>
-        {show.image ? (
-          <Picture src={show.image} alt={show.imageAlt!} formats={['avif', 'webp']} widths={[480, 800, 1200, 1600]}
-            sizes="(max-width: 900px) calc(100vw - 32px), 760px" loading="eager" fetchpriority="high" />
+      <figure class:list={['h-hero-fig', { art: show.artworks }]} data-lb-group>
+        {works[0] ? (
+          <a href={works[0].full.src} data-lb data-w={works[0].image.width} data-h={works[0].image.height} data-alt={plain(works[0].caption)}
+            data-cap={works[0].cap} data-person={heroPanel!.keys(works[0].people)} data-context={heroPanel!.context.key}
+            aria-label={`Enlarge: ${plain(works[0].caption)}${works.length > 1 ? `, 1 of ${works.length} works in the show` : ''}`}>
+            <Picture src={works[0].image} alt={works[0].alt} formats={['avif', 'webp']} widths={[480, 800, 1200, 1600]}
+              sizes="(max-width: 900px) calc(100vw - 32px), 760px" loading="eager" fetchpriority="high" />
+          </a>
         ) : (
           <img src="/img/og-unframed.jpg" alt="" width="1200" height="630" />
         )}
-        {(show.imageCaption ?? show.imageAlt) && <figcaption set:html={captionHtml(show.imageCaption ?? show.imageAlt!)} />}
+        {/* The show's other works: not on the page, but the photo viewer pages through them after this one. */}
+        {works.slice(1).map((w) => (
+          <a hidden href={w.full.src} data-lb data-w={w.image.width} data-h={w.image.height} data-alt={plain(w.caption)}
+            data-cap={w.cap} data-person={heroPanel!.keys(w.people)} data-context={heroPanel!.context.key} tabindex="-1">{plain(w.caption)}</a>
+        ))}
+        {(show.imageCaption ?? show.imageAlt) && (
+          <figcaption>
+            <span set:html={captionHtml(show.imageCaption ?? show.imageAlt!)} />
+            {works.length > 1 && <button type="button" class="h-allworks" data-open-works>See all {works.length} works<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 7h8M7.5 3.5 11 7l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg></button>}
+          </figcaption>
+        )}
       </figure>
+    </div>
+  </section>
+  )}
+
+  <!-- About the exhibition: the show's own text, and how each artist begins their statement -->
+  {aboutShow && (aboutShow.text || aboutShow.voices.length > 0) && (
+  <section class="h-section h-ruled h-about" aria-labelledby="h-about-h">
+    <div class="h-wrap h-about-in">
+      <div class="h-about-head">
+        <h2 class="h-h2 h-h2--sm" id="h-about-h">About the exhibition</h2>
+        {aboutShow.text && <p class="h-about-text">{aboutShow.text}</p>}
+        <a class="h-btn h-btn--line" href={show!.url}>Read about {show!.title}</a>
+      </div>
+      {aboutShow.voices.length > 0 && (
+        <ol class="h-voices">
+          {aboutShow.voices.map((v) => (
+            <li>
+              <h3 class="h-voice-by">{v.profile ? <a href={v.profile}>{v.by}</a> : v.by}</h3>
+              <p class="h-voice-text">{v.text}</p>
+              <a class="h-more" href={v.href}>Read the full statement<span class="vh"> by {v.by}</span> →</a>
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   </section>
   )}
@@ -343,4 +426,11 @@ const concerts = (soon.length ? soon : lately).slice(0, 2).map((s) => ({
 </script>
 
 <script src="/js/site.js" is:inline defer></script>
+{heroPanel && <PhotoPanels cards={heroPanel.used()} context={heroPanel.context} />}
+{works.length > 1 && <script>
+  // "See all 3 works" opens the photo viewer on the hero painting; its arrows then page through the rest.
+  document.querySelector('[data-open-works]')?.addEventListener('click', (e) =>
+    (e.currentTarget as HTMLElement).closest('figure')?.querySelector<HTMLAnchorElement>('a[data-lb]')?.click());
+</script>}
+{heroPanel && <Lightbox />}
 </Base>

@@ -18,7 +18,7 @@
         "title": "Cinema Club",
         "link": "#newsletter",
         "text": "Classic films picked by programmer Kent Peterson, hosted by Paulien Lethen. Free popcorn, drinks available. Membership $10 a year, then $5 a film.",
-        "image": { "src": "home/holland-tunnel-postcard.jpg", "alt": "Colorful abstract painting: broad strokes of red and orange over layered ink drawings on blue, yellow and pink" },
+        "image": { "src": "home/cinema-club-painting.jpg", "alt": "Colorful abstract painting: broad strokes of red and orange over layered ink drawings on blue, yellow and pink" },
         "anchor": "cinema-club"
       },
       {

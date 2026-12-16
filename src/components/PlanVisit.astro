@@ -8,7 +8,7 @@ import PaintedMap from './PaintedMap.astro';
 import home from '../data/pages/home.json';
 import { assetImage } from '../lib/assets';
 import { EMAIL, PHONE, PHONE_TEL, ADDRESS, ADDRESS_LINE, CITY_LINE, AREA_SHORT, GALLERY_INFO, HOURS, SOCIAL, openLine } from '../lib/site';
-import { hoursWithAppointment } from '../lib/hours';
+import { hoursText } from '../lib/hours';
 import { maps, appleMaps, placeGoogle, placeApple } from '../lib/maps';
 
 interface Props {
@@ -26,15 +26,24 @@ const mapPhotos = home.visit.mapPhotos.map((p) => ({
     <div>
       <h2 class="h-h2">{home.visit.heading}</h2>
       <dl class="h-facts">
-        <dt>Address</dt><dd><a href={placeGoogle} data-addr-link data-apple={placeApple}>{ADDRESS_LINE}</a>{GALLERY_INFO.area && <><br /><span>{GALLERY_INFO.area}</span></>}</dd>
-        <dt>Hours</dt><dd>{hoursWithAppointment(HOURS)}</dd>
+        <dt>Address</dt><dd><a href={placeGoogle} data-addr-link data-apple={placeApple}>{ADDRESS_LINE}</a>{GALLERY_INFO.area && <span class="h-sub">{GALLERY_INFO.area}</span>}</dd>
+        <dt>Hours</dt><dd>{hoursText(HOURS) || (HOURS.byAppointment ? 'By appointment' : 'Closed')}{hoursText(HOURS) && HOURS.byAppointment && <span class="h-sub">and by appointment</span>}</dd>
         <dt>Admission</dt><dd>{GALLERY_INFO.admission}</dd>
         <dt hidden>This weekend</dt>
         <dd data-wx hidden aria-live="polite">
           <ul class="h-wx-list"></ul>
           <a class="h-wx-more" href="https://forecast.weather.gov/MapClick.php?lat=41.5018&lon=-74.0114">Full forecast from the National Weather Service →</a>
         </dd>
-        <dt>Contact</dt><dd><a href={`mailto:${EMAIL}`} data-contact="visit">{EMAIL}</a><br /><a href={`tel:${PHONE_TEL}`}>{PHONE}</a>{SOCIAL.map((s) => <><br /><a href={s.url}>{s.handle || s.label}</a></>)}</dd>
+        <dt>Contact</dt>
+        <dd>
+          <ul class="h-contact">
+            <li><a href={`mailto:${EMAIL}`} data-contact="visit">{EMAIL}</a></li>
+            <li><a href={`tel:${PHONE_TEL}`}>{PHONE}</a></li>
+            {SOCIAL.map((s) => (
+              <li><a href={s.url} target="_blank" rel="noopener">{s.handle || s.label}<svg class="h-ext" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2h6v6M10 2 3 9" fill="none" stroke="currentColor" stroke-width="1.4" /></svg><span class="vh"> (opens in a new tab)</span></a></li>
+            ))}
+          </ul>
+        </dd>
       </dl>
       {home.visit.aside && <p class="h-aside" set:html={home.visit.aside} />}
     </div>
@@ -53,6 +62,14 @@ const mapPhotos = home.visit.mapPhotos.map((p) => ({
         </div>
       </figcaption>
     </figure>
+  </div>
+  <!-- "After Dia": the Dia Beacon day-trip planner (src/pages/dia-beacon-day-trip.astro) -->
+  <div class="h-wrap">
+    <a class="h-dia" href="/dia-beacon-day-trip">
+      <span class="h-dia-k">After Dia</span>
+      <span class="h-dia-t">Coming from Dia Beacon? Newburgh is 15 minutes across the river. <b>Plan the day</b></span>
+      <svg class="h-dia-arrow" aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+    </a>
   </div>
 </section>
 

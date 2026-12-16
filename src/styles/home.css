@@ -45,6 +45,8 @@
 }
 .h-hero-fig.art img { width: auto; max-width: 100%; height: auto; max-height: clamp(360px, 44vw, 640px); } /* artworks are shown whole */
 @media (max-width: 900px) { .h-hero-fig.art img { aspect-ratio: auto; height: auto; } }
+.h-hero-fig > a[data-lb] { height: auto; } /* the viewer link fills its box elsewhere; here the caption follows the photo */
+.h-hero-fig.art > a[data-lb] { width: fit-content; max-width: 100%; }
 .h-hero-fig figcaption { margin-top: 10px; font-size: 13px; color: var(--label); }
 .h-intro { margin: 0 0 20px; font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--label); line-height: 1.5; }
 .h-intro b { color: var(--ink); font-weight: 700; }
@@ -147,16 +149,22 @@
 /* visit */
 .h-visit { display: flex; flex-wrap: wrap; gap: 48px 72px; align-items: stretch; }
 .h-visit > div { flex: 1 1 400px; min-width: 0; }
-.h-facts { display: grid; grid-template-columns: 130px 1fr; gap: 16px 20px; margin: 10px 0 32px; font-size: 16px; }
-.h-facts dt { padding-top: 3px; font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--label); }
+/* A quiet spec sheet: label column, value column, a hairline between rows. */
+.h-facts { display: grid; grid-template-columns: 120px 1fr; margin: 14px 0 0; font-size: 16px; line-height: 1.5; border-top: 1px solid var(--border); }
+.h-facts dt, .h-facts dd { padding: 16px 0; border-bottom: 1px solid var(--border); }
+.h-facts dt { padding-top: 19px; padding-right: 16px; font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--label); }
 .h-facts dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
-.h-facts dd span { color: var(--label); }
-.h-aside { margin: 20px 0 0; font-size: 16px; }
+.h-facts .h-sub { display: block; color: var(--label); font-size: 15px; }
+.h-facts a { text-decoration-color: color-mix(in srgb, var(--orange) 45%, transparent); transition: text-decoration-color .15s; }
+.h-facts a:hover { text-decoration-color: var(--orange); text-decoration-thickness: 2px; }
+.h-contact { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.h-ext { margin-left: 5px; vertical-align: 1px; opacity: .7; }
+.h-aside { margin: 18px 0 0; font-size: 15px; color: var(--text); }
 /* This weekend's forecast (src/scripts/weekend-weather.ts) */
 .h-wx-list { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 6px; }
 .h-wx-list li { display: grid; grid-template-columns: 22px auto 1fr; align-items: center; gap: 4px 10px; }
 .h-wx-list svg { color: var(--ink); }
-.h-wx-list b { font: 400 22px/1 var(--display); letter-spacing: .04em; color: var(--ink); padding-top: 3px; }
+.h-wx-list b { font: 400 19px/1 var(--display); letter-spacing: .04em; color: var(--ink); padding-top: 3px; }
 .h-wx-list span { color: var(--text); font-size: 15px; }
 .h-wx-more { font-size: 13px; color: var(--label); }
 @media (max-width: 520px) { .h-wx-list li { grid-template-columns: 22px auto; } .h-wx-list span { grid-column: 2; } }
@@ -174,7 +182,7 @@
 .h-map-open .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); flex: none; }
 .h-map-links { display: flex; flex-wrap: wrap; gap: 8px; }
 .h-map-links .h-btn { font-size: 20px; padding: 12px 16px 9px; }
-@media (max-width: 520px) { .h-facts { grid-template-columns: 1fr; gap: 2px; } .h-facts dd { margin-bottom: 12px; } }
+@media (max-width: 520px) { .h-facts { grid-template-columns: 1fr; } .h-facts dt { padding: 14px 0 2px; border-bottom: 0; } .h-facts dd { padding-top: 0; padding-bottom: 14px; } }
 
 /* FAQ */
 .h-faq-wrap > * { max-width: 900px; }
@@ -218,3 +226,36 @@ html.motion:not(.hm-timeout) .h-title { transform: translateY(.16em); }
 
 /* Narrowest phones (320–380px): keep button labels on one line. */
 @media (max-width: 380px) { .h-btn { font-size: 20px; letter-spacing: .03em; padding-inline: 14px; } }
+
+/* "After Dia": link to the Dia Beacon day-trip planner, at the foot of Plan your visit */
+.h-dia { display: flex; align-items: center; gap: 12px 28px; flex-wrap: wrap; margin-top: clamp(36px, 5vw, 56px); padding: 22px 26px;
+  background: var(--ink); color: #fff; text-decoration: none; transition: background-color .2s; }
+.h-dia-k { font: 400 clamp(30px, 3.4vw, 40px)/1 var(--display); letter-spacing: .02em; color: var(--orange-light, #F16F1E); flex: none; }
+.h-dia-t { flex: 1 1 320px; font-size: 18px; line-height: 1.45; color: #E9E5E1; }
+.h-dia-t b { color: #fff; text-decoration: underline; text-decoration-color: var(--orange); text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.h-dia-arrow { flex: none; color: var(--orange-light, #F16F1E); transition: transform .2s; }
+.h-dia:hover { background: #222; }
+.h-dia:hover .h-dia-arrow { transform: translateX(4px); }
+.h-dia:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+@media (max-width: 560px) { .h-dia-arrow { display: none; } }
+@media (prefers-reduced-motion: reduce) { .h-dia, .h-dia-arrow { transition: none; } }
+
+/* Hero caption: the painting's credit, and a way into the viewer for the show's other works */
+.h-hero-fig figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 20px; }
+.h-allworks { display: inline-flex; align-items: center; gap: 8px; padding: 0; background: none; border: 0; font: 600 14px/1.4 var(--body); color: var(--ink); text-decoration: underline; text-decoration-color: var(--orange); text-underline-offset: 3px; cursor: pointer; }
+.h-allworks svg { transition: transform .2s var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .h-allworks:hover svg { transform: translateX(3px); } }
+.h-allworks:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+
+/* About the exhibition: the show's own text on the left, each artist's opening lines on the right */
+.h-about-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px clamp(32px, 4vw, 56px); }
+.h-about-text { margin: 0 0 28px; max-width: 46ch; font-size: 17px; line-height: 1.6; color: var(--text); }
+.h-voices { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+.h-voices li { display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr); gap: 8px 32px; padding: 24px 0; border-bottom: 1px solid var(--border); }
+.h-voice-by { grid-row: span 2; margin: 0; font: 400 28px/1 var(--display); letter-spacing: .03em; color: var(--ink); padding-top: 2px; }
+.h-voice-by a { color: inherit; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .h-voice-by a:hover { text-decoration: underline; text-decoration-color: var(--orange); text-decoration-thickness: 2px; } }
+.h-voice-text { margin: 0; font-size: 16px; line-height: 1.6; color: var(--text); max-width: 60ch; }
+.h-voices .h-more { justify-self: start; font-size: 14px; }
+@media (max-width: 900px) { .h-about-in { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .h-voices li { grid-template-columns: 1fr; } .h-voice-by { grid-row: auto; font-size: 26px; } }

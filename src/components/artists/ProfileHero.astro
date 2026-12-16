@@ -23,7 +23,7 @@ const nSources = sourceList(p).length;
     <ShareProfile p={p} />
   </div>
   {img ? (
-    <figure class="hero-fig" style={`view-transition-name: art-${p.slug}`}>
+    <figure class:list={['hero-fig', { 'is-portrait': img.focus }]} style={`view-transition-name: art-${p.slug}${img.focus ? `; --focus: ${img.focus}` : ''}`}>
       <Picture src={img.src} alt={img.alt} formats={['avif', 'webp']} widths={[480, 800, 1200]}
         sizes="(max-width: 960px) calc(100vw - 32px), 460px" loading="eager" fetchpriority="high" />
       <figcaption>{img.alt}</figcaption>

@@ -1,0 +1,66 @@
+---
+// Image use & credits: the terms page every photo points to (its ImageObject `license` and
+// `acquireLicensePage`, and the "Image use" link in the photo viewer). See src/lib/imageRights.ts.
+// It grants no permission by itself: artworks stay © their artists, and the gallery is asked first.
+import Base from '../layouts/Base.astro';
+import '../styles/pages.css';
+import { SITE_URL, EMAIL, GALLERY_INFO } from '../lib/site';
+
+const url = `${SITE_URL}/image-use`;
+const ask = `mailto:${EMAIL}?subject=${encodeURIComponent('Using an image from the website')}&body=${encodeURIComponent('Which image (a link to its page is fine):\n\nWhere it would appear:\n\n')}`;
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  '@id': url,
+  url,
+  name: 'Image use & credits',
+  description: `How images on the ${GALLERY_INFO.name} website are credited, who holds their rights, and how to ask to use one.`,
+  publisher: { '@id': `${SITE_URL}/#gallery` },
+};
+---
+<Base
+  title="Image Use & Credits | Holland Tunnel Gallery"
+  description="Who made the images on the Holland Tunnel Gallery website, who holds their rights, and how to ask to use one. Artworks are © the artists."
+  path="/image-use"
+  jsonld={jsonld}
+>
+  <section class="hero">
+    <div class="wrap" style="max-width: 820px;">
+      <h1 class="eyebrow">Image use &amp; credits</h1>
+      <p class="iu-big">Every picture here has a maker.</p>
+      <p class="lede">Each photo on this site says who made it and who holds its rights, under the picture when you enlarge it and in the information search engines read.</p>
+    </div>
+  </section>
+
+  <section class="wash">
+    <div class="wrap iu" style="max-width: 820px;">
+      <article>
+        <h2>Artworks</h2>
+        <p>Every image of a painting, drawing, print, sculpture or other work is © the artist named with it. All rights reserved. Please don’t copy, print or reuse these images without the artist’s permission. We’re glad to put you in touch.</p>
+      </article>
+      <article>
+        <h2>Photos of the gallery, shows and events</h2>
+        <p>Installation views, openings, concerts and the building at 46 Chambers Street are credited to {GALLERY_INFO.name} unless another photographer is named. Artworks that appear in them remain © their artists.</p>
+      </article>
+      <article>
+        <h2>Portraits</h2>
+        <p>Portraits show the artists and musicians who have exhibited and played here. They’re published to introduce them and their work, not for reuse.</p>
+      </article>
+      <article id="ask">
+        <h2>Asking to use an image</h2>
+        <p>Writing about a show, or would like an image for a publication or event? Tell us which image and where it would appear, and we’ll answer, or ask the artist for you.</p>
+        <div class="btn-row"><a class="btn" href={ask}>Ask about an image</a></div>
+        <p class="muted" style="margin-top:16px;">{EMAIL}</p>
+      </article>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .iu-big { font-family: var(--display); font-size: clamp(40px, 5.6vw, 72px); line-height: .95; color: var(--htg-ink); margin: 10px 0 20px; }
+  .iu article { padding: 24px 0; border-top: 1px solid var(--htg-rule); }
+  .iu article:first-child { border-top: 0; padding-top: 0; }
+  .iu h2 { margin: 0 0 8px; }
+  .iu p { margin: 0; }
+  .iu article { scroll-margin-top: 24px; }
+</style>

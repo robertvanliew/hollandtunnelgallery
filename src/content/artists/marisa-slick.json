@@ -1,0 +1,82 @@
+{
+  "name": "Marisa Slick",
+  "slug": "marisa-slick",
+  "also_known_as": [],
+  "kind": "visual artist",
+  "roles": [
+    "painter",
+    "self-taught artist"
+  ],
+  "born": "",
+  "died": "",
+  "education": [],
+  "collections": [],
+  "awards_residencies": [],
+  "teaching": [],
+  "press": [],
+  "recordings_or_publications": [],
+  "links": {
+    "website": "",
+    "instagram": "",
+    "wikipedia": "",
+    "wikidata": "",
+    "bandcamp": "",
+    "spotify": "",
+    "youtube": "",
+    "other": []
+  },
+  "shows": [
+    "3-of-a-kind-2026"
+  ],
+  "based_in": "Beacon, NY",
+  "origin": "Madrid, Spain",
+  "bio_short": "Marisa Slick is a 92-year-old self-taught painter, born in Madrid and living in Beacon, NY, whose dreamlike landscapes of spires, dolmens and standing stones draw on myths and Norse sagas.",
+  "bio_long": "Marisa Slick was born in Madrid, Spain, and lives in Beacon, New York. She is 92 and taught herself to paint.\n\nShe often starts from historical places and real landscapes, and turns this personal atlas of images into dreamscapes that recall myths, Norse sagas and the landscapes of Surrealist painting. Spires, dolmens, standing stones and strange rock formations rise out of rolling, hazy hills or dark water, under glowing and sometimes stormy skies. The results can be peaceful, strange, even unsettling. Her brushwork is sometimes detailed, sometimes quick and expressive, and sometimes built up in careful layers for effects of light.\n\nSlick has shown her work in several galleries and art spaces in the Hudson Valley. In 2026 she exhibited in 3 of a Kind at Holland Tunnel Gallery in Newburgh, alongside Kathrina O’Mahony and Michelle VanderLeur.",
+  "practice": "Imagined landscapes built from real and historical places: standing stones, spires and rock outcrops under luminous skies, in acrylic on canvas.",
+  "career_timeline": [
+    {
+      "year": "",
+      "event": "Born in Madrid, Spain"
+    },
+    {
+      "year": "",
+      "event": "Exhibits in galleries and art spaces in the Hudson Valley"
+    },
+    {
+      "year": "2026",
+      "event": "3 of a Kind, Holland Tunnel Revisited, Newburgh"
+    }
+  ],
+  "selected_exhibitions": [
+    {
+      "year": "2026",
+      "title": "3 of a Kind",
+      "venue": "Holland Tunnel Revisited",
+      "city": "Newburgh, NY"
+    }
+  ],
+  "collaborators_and_connections": [
+    {
+      "name": "Kathrina O’Mahony",
+      "relation": "Co-exhibitor, 3 of a Kind (2026)"
+    },
+    {
+      "name": "Michelle VanderLeur",
+      "relation": "Co-exhibitor, 3 of a Kind (2026)"
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "evidence": "From the artist statement for 3 of a Kind, published on the exhibition page.",
+    "sources": [
+      "https://www.hollandtunnelgallery.com/exhibitions/3-of-a-kind-2026"
+    ]
+  },
+  "open_questions": [
+    "Names and years of her Hudson Valley exhibitions",
+    "Year of birth (92 in 2026)",
+    "Family connection to an artist who has shown at the gallery (the show says each is the mother of one)"
+  ],
+  "image": "../../assets/shows/3-of-a-kind-2026-marisa-slick-the-rock.jpg",
+  "imageAlt": "Painting by Marisa Slick of white surf breaking against a tall dark rock under a grey and violet sky"
+}

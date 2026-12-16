@@ -1,0 +1,38 @@
+---
+// The photo viewer's side panels for one page (see src/lib/photoPanel.ts and Lightbox.astro): one
+// <template data-lb-person> per person a photo names, and the page's fallback <template data-lb-context>
+// (the show or event, or the place) for photos that name no one.
+import type { Card, Context } from '../lib/photoPanel';
+
+interface Props { cards: Card[]; context?: Context }
+const { cards, context } = Astro.props;
+const arrow = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="square"/></svg>';
+---
+{cards.map((c) => (
+  <template data-lb-person={c.key} data-name={c.name} data-href={c.href} data-cta={c.cta} data-thumb={c.thumb}>
+    {c.thumb && <img class="lbp-thumb" src={c.thumb} alt="" width="96" height="96" />}
+    <h2 class="lbp-name">{c.name}</h2>
+    {c.meta && <p class="lbp-meta">{c.meta}</p>}
+    <p class="lbp-bio">{c.bio}</p>
+    {c.seen && <p class="lbp-seen">{c.seen}</p>}
+    <a class="lbp-cta" href={c.href}>{c.cta}<Fragment set:html={arrow} /></a>
+  </template>
+))}
+{context && (
+  <template data-lb-context={context.key} data-name={context.title} data-href={context.href} data-cta={context.cta}
+    data-thumb={context.people.find((p) => p.thumb)?.thumb}>
+    <p class="lbp-kicker">{context.kicker}</p>
+    <h2 class="lbp-name">{context.title}</h2>
+    {context.meta && <p class="lbp-meta">{context.meta}</p>}
+    {context.text && <p class="lbp-bio">{context.text}</p>}
+    {context.people.length > 0 && (
+      <ul class="lbp-people">
+        {context.people.map((p) => {
+          const inner = <>{p.thumb ? <img src={p.thumb} alt="" width="44" height="44" /> : <span class="lbp-ph" aria-hidden="true">{p.name[0]}</span>}<span><b>{p.name}</b>{p.meta && <span>{p.meta}</span>}</span></>;
+          return <li>{p.href ? <a href={p.href}>{inner}</a> : <div>{inner}</div>}</li>;
+        })}
+      </ul>
+    )}
+    <a class="lbp-cta" href={context.href}>{context.cta}<Fragment set:html={arrow} /></a>
+  </template>
+)}

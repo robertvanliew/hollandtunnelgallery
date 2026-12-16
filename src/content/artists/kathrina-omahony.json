@@ -1,0 +1,96 @@
+{
+  "name": "Kathrina O’Mahony",
+  "slug": "kathrina-omahony",
+  "also_known_as": [],
+  "kind": "visual artist",
+  "roles": [
+    "painter"
+  ],
+  "born": "",
+  "died": "",
+  "education": [
+    {
+      "school": "University College Dublin",
+      "degree": "",
+      "year": ""
+    }
+  ],
+  "collections": [],
+  "awards_residencies": [],
+  "teaching": [],
+  "press": [],
+  "recordings_or_publications": [],
+  "links": {
+    "website": "",
+    "instagram": "",
+    "wikipedia": "",
+    "wikidata": "",
+    "bandcamp": "",
+    "spotify": "",
+    "youtube": "",
+    "other": []
+  },
+  "shows": [
+    "3-of-a-kind-2026"
+  ],
+  "based_in": "Ireland",
+  "origin": "Ireland",
+  "bio_short": "Kathrina O’Mahony is a 92-year-old Irish painter whose landscapes go back to childhood summers on Clew Bay in County Mayo. Her paintings are in 3 of a Kind at Holland Tunnel Revisited, Newburgh (2026–27).",
+  "bio_long": "Kathrina O’Mahony spent her childhood holidays at the Linesman’s Cottage, a house on the old Great Western Railway in County Mayo that her family bought in 1938. It had no electricity or running water, but it looked out over Clew Bay and its islands toward Croagh Patrick, Clare Island and Achill. Those views, she says, are always in her “mind’s eye.”\n\nShe painted her first watercolors during the Second World War in an old journal of her aunt’s, when paper was scarce. In the 1980s her daughter Helen gave her a set of oil paints, and she has painted in oils ever since. She studied at University College Dublin, and today she attends a weekly art class with the teacher Sinead Lynch.\n\n“When I paint,” she says, “I lose track of time and concentrate deeply and try to do justice to the subject.” She is the mother of eight children. In 2026 she showed her paintings in 3 of a Kind at Holland Tunnel Gallery in Newburgh, alongside Marisa Slick and Michelle VanderLeur.",
+  "practice": "Oil paintings of the west of Ireland, especially the mountains, islands and skies around Clew Bay in County Mayo.",
+  "career_timeline": [
+    {
+      "year": "1938",
+      "event": "Her family acquires the Linesman’s Cottage on Clew Bay, County Mayo"
+    },
+    {
+      "year": "1940s",
+      "event": "Paints her first watercolors in an old journal"
+    },
+    {
+      "year": "1980s",
+      "event": "Begins painting in oils, a gift from her daughter Helen"
+    },
+    {
+      "year": "2026",
+      "event": "3 of a Kind, Holland Tunnel Revisited, Newburgh"
+    }
+  ],
+  "selected_exhibitions": [
+    {
+      "year": "2026",
+      "title": "3 of a Kind",
+      "venue": "Holland Tunnel Revisited",
+      "city": "Newburgh, NY"
+    }
+  ],
+  "collaborators_and_connections": [
+    {
+      "name": "Marisa Slick",
+      "relation": "Co-exhibitor, 3 of a Kind (2026)"
+    },
+    {
+      "name": "Michelle VanderLeur",
+      "relation": "Co-exhibitor, 3 of a Kind (2026)"
+    },
+    {
+      "name": "Sinead Lynch",
+      "relation": "Her painting teacher"
+    }
+  ],
+  "verification": {
+    "status": "verified",
+    "evidence": "From the artist’s own statement for 3 of a Kind, supplied to the gallery and published on the exhibition page.",
+    "sources": [
+      "https://www.hollandtunnelgallery.com/exhibitions/3-of-a-kind-2026"
+    ]
+  },
+  "open_questions": [
+    "Where she lives now (the statement suggests Dublin)",
+    "Year of birth (92 in 2026)",
+    "Earlier exhibitions, if any"
+  ],
+  "image": "../../assets/shows/3-of-a-kind-2026-kathrina-omahony-at-her-easel.jpg",
+  "imageAlt": "Kathrina O’Mahony, 92, at her easel at home",
+  "imageFocus": "70% 50%"
+}
