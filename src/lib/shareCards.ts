@@ -137,6 +137,7 @@ export const SITE_CARDS: Record<string, SiteCard> = {
   shop: { title: 'Shop', sub: 'The Holland Tunnel book, cookbook & tote bags', photo: 'src/assets/shop/holland-tunnel-gallery-book-3.jpg' },
   rent: { title: 'Studio for rent', sub: '900 sq ft · by the hour or by the month', photo: 'src/assets/rent/room-windows.jpg' },
   'art-in-newburgh': { title: 'Art in Newburgh', sub: "A visitor's guide to galleries & a day out", photo: 'src/assets/home/46-chambers-street-doors.jpg' },
+  'dia-beacon-day-trip': { title: 'After Dia', sub: 'Dia in the morning, Newburgh in the afternoon', photo: 'src/assets/home/46-chambers-street-front.jpg' },
   stairmasters: { title: 'Stairmasters', sub: 'The staircase gallery, Williamsburg, from 2003', photo: 'src/assets/history/stairmasters-framed.jpg' },
 };
 

@@ -21,6 +21,8 @@ import { resend } from '../../../admin/server/mail';
 import { env } from '../../../admin/server/env';
 import { isLocal, repoName } from '../../../admin/server/repo';
 import { showToForm } from '../../../admin/server/showForms';
+import { activeSign, clockAt, signLine, untilFor, type Sign } from '../../../lib/openSign';
+import { HOURS, openLine } from '../../../lib/site';
 
 export const prerender = false;
 
@@ -90,6 +92,28 @@ on('GET', 'home', async () => {
     inq.listInquiries({ status: 'New' }),
   ]);
   return { subscribers: counts.subscribed, newInquiries, drafts, latest: latest.rows.slice(0, 5) };
+});
+
+// ---- the website's live Open sign (src/lib/openSign.ts) ------------------------------------------------
+
+const signView = async () => {
+  const sign = activeSign(await getSetting<Sign | null>('open_sign', null));
+  return { sign, line: signLine(sign, HOURS)?.text ?? openLine(), until: sign ? clockAt(sign.until) : null };
+};
+
+on('GET', 'open-sign', signView);
+
+on('POST', 'open-sign', async ({ body, user }) => {
+  const state = String(body?.state ?? '');
+  if (state === 'open' || state === 'closed') {
+    const now = new Date();
+    await setSetting('open_sign', { state, until: untilFor(state, HOURS, now), at: now.getTime(), by: user.email } satisfies Sign);
+    await audit(user.email, state === 'open' ? 'Website sign: open now' : 'Website sign: closed today');
+  } else if (state === 'auto') {
+    await setSetting('open_sign', null);
+    await audit(user.email, 'Website sign: regular hours');
+  } else throw new UserError('Bad request.');
+  return signView();
 });
 
 // ---- website ------------------------------------------------------------------------------------------

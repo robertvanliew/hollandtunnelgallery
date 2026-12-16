@@ -1,6 +1,6 @@
 ---
 // Status bar (hours + what's on, from the show dates) and the left-aligned masthead.
-import { NAV, ADDRESS, GALLERY_INFO, openLine } from '../lib/site';
+import { NAV, ADDRESS, GALLERY_INFO, HOURS, openLine } from '../lib/site';
 import HtgMark from './HtgMark.astro';
 import { onView, shortDate, longDate } from '../lib/onview';
 interface Props { active?: string }
@@ -11,9 +11,9 @@ const whatsOn = !ov ? null
   : ov.status === 'upcoming' ? { text: `${ov.show.title} opens ${longDate(ov.show.startDate)}`, href: ov.show.url }
   : { text: 'Next exhibition announced soon', href: '/#newsletter', cta: 'Hear first' };
 ---
-<div class="status-bar">
+<div class="status-bar" data-hours={JSON.stringify(HOURS)}>
   <div class="status-in">
-    <p><span class="dot" aria-hidden="true"></span>{openLine()}<span class="sb-more"> · {ADDRESS.streetAddress}, {ADDRESS.addressLocality}</span> · {GALLERY_INFO.admission}</p>
+    <p><span class="dot" data-open-dot aria-hidden="true"></span><span data-open-line>{openLine()}</span><span class="sb-more"> · {ADDRESS.streetAddress}, {ADDRESS.addressLocality}</span> · {GALLERY_INFO.admission}</p>
     {whatsOn && (
       <p class="sb-on" data-until={whatsOn.until}>
         {whatsOn.cta ? <>{whatsOn.text}{' · '}<a href={whatsOn.href}>{whatsOn.cta}</a></> :<a href={whatsOn.href}>{whatsOn.text}</a>}
@@ -40,6 +40,9 @@ const whatsOn = !ov ? null
     </nav>
   </div>
 </header>
+<script>
+  import '../scripts/open-sign.ts';
+</script>
 <script is:inline>
   // Phone menu: without JavaScript the nav simply stays visible and wraps.
   (function () {

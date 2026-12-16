@@ -45,7 +45,7 @@ const mapPhotos = home.visit.mapPhotos.map((p) => ({
         <div>
           <p class="h-kicker">{NAME}</p>
           <p class="h-map-addr"><a href={placeGoogle} data-addr-link data-apple={placeApple}>{ADDRESS.streetAddress}</a><span>{CITY_LINE}{AREA_SHORT && ` · ${AREA_SHORT}`}</span></p>
-          <p class="h-map-open"><span class="dot" aria-hidden="true"></span>{openLine()}</p>
+          <p class="h-map-open"><span class="dot" data-open-dot aria-hidden="true"></span><span data-open-line>{openLine()}</span></p>
         </div>
         <div class="h-map-links">
           <a class="h-btn h-btn--ink" href={maps}>Google Maps</a>

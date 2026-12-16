@@ -61,7 +61,7 @@ const robots = !PUBLIC_SITE ? 'noindex, nofollow' : noindex ? 'noindex, follow' 
 // Holland Tunnel. Cards are 1200×630 JPEGs generated at build time under /share/site/.
 const SECTION_CARD: Record<string, string> = {
   '/': 'home', '/about': 'about', '/exhibitions': 'exhibitions', '/events': 'events', '/artists': 'artists',
-  '/schools': 'schools', '/shop': 'shop', '/rent': 'rent', '/art-in-newburgh': 'art-in-newburgh', '/stairmasters': 'stairmasters',
+  '/schools': 'schools', '/shop': 'shop', '/rent': 'rent', '/art-in-newburgh': 'art-in-newburgh', '/dia-beacon-day-trip': 'dia-beacon-day-trip', '/stairmasters': 'stairmasters',
 };
 const cardKey = ogImage ? null : (SECTION_CARD[path.replace(/\/$/, '') || '/'] ?? 'home');
 const image = ogImage ? new URL(ogImage, SITE_URL).href : `${SITE_URL}/share/site/${cardKey}.jpg`;

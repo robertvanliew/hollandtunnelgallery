@@ -1,0 +1,294 @@
+---
+// "After Dia": a day-trip planner for Dia Beacon visitors: Dia in the morning, Newburgh in the afternoon.
+// Targets "Dia Beacon day trip", "things to do near Dia Beacon" and "Beacon to Newburgh". The plan is
+// built by src/lib/dayTrip.ts at build time (what search engines read) and again in the browser when a
+// visitor picks a day or a way of travelling. Shareable: ?d=YYYY-MM-DD&by=train|car.
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import '../styles/pages.css';
+import { SITE_URL, ADDRESS, GALLERY_INFO, HOURS, EMAIL } from '../lib/site';
+import { maps } from '../lib/maps';
+import { onView, todayNY } from '../lib/onview';
+import { buildPlan, planHtml, chipLabel, diaOpen, CHECKED, CHECKED_TEXT, LINKS, type ShowOn } from '../lib/dayTrip';
+import { DAYS } from '../lib/hours';
+import { nyDateTime } from '../lib/jsonld';
+import doors from '../assets/home/46-chambers-street-doors.jpg';
+
+const url = `${SITE_URL}/dia-beacon-day-trip`;
+const today = todayNY();
+const plus = (iso: string, n: number) => new Date(new Date(`${iso}T12:00:00Z`).getTime() + n * 86_400_000).toISOString().slice(0, 10);
+const galleryOpen = (iso: string) => !!HOURS.days[DAYS[(new Date(`${iso}T12:00:00`).getDay() + 6) % 7]];
+
+// What's on at Holland Tunnel on each of the next six months of days (the same rules as the home page).
+const shows: Record<string, ShowOn> = {};
+for (let i = 0; i < 183; i++) {
+  const d = plus(today, i);
+  const ov = await onView(d);
+  if (ov?.status === 'current') shows[d] = { title: ov.show.title, url: ov.show.url };
+}
+// Day buttons: the next ten days when Dia or the gallery is open, from tomorrow (today's plan is half over).
+const days: string[] = [];
+for (let i = 1; days.length < 10 && i < 60; i++) {
+  const d = plus(today, i);
+  if (diaOpen(d) || galleryOpen(d)) days.push(d);
+}
+const first = days.find((d) => diaOpen(d) && galleryOpen(d)) ?? days[0];
+const gallery = { name: GALLERY_INFO.name, street: ADDRESS.streetAddress, hours: HOURS, email: EMAIL, mapsUrl: maps };
+const plan = buildPlan(first, 'train', gallery, shows[first] ?? null);
+
+const FAQ = [
+  {
+    q: 'How do I get from Dia Beacon to Newburgh?',
+    a: 'Newburgh is directly across the Hudson from Beacon. A taxi or rideshare over the Newburgh–Beacon Bridge takes about 15 minutes. The Newburgh–Beacon Bridge Shuttle bus runs between Beacon station and downtown Newburgh; it is free through the end of 2026.',
+  },
+  {
+    q: 'Is there a ferry from Beacon to Newburgh?',
+    a: 'Not at the moment. The Newburgh–Beacon ferry has been suspended since January 2025, and the Bridge Shuttle bus replaced it.',
+  },
+  {
+    q: 'Can I see Dia Beacon and Newburgh galleries in one day?',
+    a: `Yes, on a Saturday or Sunday. Dia Beacon is open Friday to Monday, 10 am–4 pm. ${GALLERY_INFO.name} and Ann Street Gallery are open weekend afternoons from 1 pm, and Bank Art Gallery is open Saturday and Sunday too. See Dia in the morning and cross the river after lunch.`,
+  },
+  {
+    q: `Is ${GALLERY_INFO.name} free?`,
+    a: `Yes. Admission is free and no ticket is needed. The gallery is at ${ADDRESS.streetAddress}, Newburgh, in the Historic District.`,
+  },
+];
+
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'TouristTrip',
+      '@id': `${url}#trip`,
+      name: 'After Dia: a Dia Beacon and Newburgh art day',
+      description: 'A day-trip plan for art lovers: Dia Beacon in the morning, then across the Hudson to the galleries of Newburgh, NY.',
+      url,
+      touristType: ['Art lovers', 'Day-trippers from New York City'],
+      provider: { '@id': `${SITE_URL}/#gallery` },
+      itinerary: {
+        '@type': 'ItemList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, item: { '@type': 'Museum', name: 'Dia Beacon', url: LINKS.dia, address: { '@type': 'PostalAddress', streetAddress: '3 Beekman Street', addressLocality: 'Beacon', addressRegion: 'NY' } } },
+          { '@type': 'ListItem', position: 2, item: { '@id': `${SITE_URL}/#gallery`, '@type': 'ArtGallery', name: GALLERY_INFO.name, url: `${SITE_URL}/` } },
+          { '@type': 'ListItem', position: 3, item: { '@type': 'ArtGallery', name: 'Ann Street Gallery', url: LINKS.annStreet } },
+          { '@type': 'ListItem', position: 4, item: { '@type': 'ArtGallery', name: 'Bank Art Gallery', url: LINKS.bankArt } },
+          { '@type': 'ListItem', position: 5, item: { '@type': 'TouristAttraction', name: 'Washington’s Headquarters State Historic Site', url: LINKS.washington } },
+        ],
+      },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    },
+    {
+      '@type': 'WebPage',
+      '@id': url,
+      url,
+      name: 'Dia Beacon Day Trip Planner: Dia, Then Newburgh',
+      dateModified: nyDateTime(CHECKED),
+      publisher: { '@id': `${SITE_URL}/#gallery` },
+      breadcrumb: {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Art in Newburgh', item: `${SITE_URL}/art-in-newburgh` },
+          { '@type': 'ListItem', position: 3, name: 'Dia Beacon day trip', item: url },
+        ],
+      },
+    },
+  ],
+};
+---
+<Base
+  title="Dia Beacon Day Trip Planner: Dia, Then Newburgh’s Galleries | Holland Tunnel Gallery"
+  description="Plan a Dia Beacon day trip: pick a day and get a timed plan, from the train to Beacon to an afternoon in Newburgh’s free galleries, 15 minutes across the Hudson."
+  path="/dia-beacon-day-trip"
+  jsonld={jsonld}
+>
+  <section class="hero tp-hero">
+    <div class="wrap tp-hero-grid">
+      <div>
+        <h1 class="eyebrow">After Dia · a Beacon &amp; Newburgh day trip</h1>
+        <p class="tp-big">Dia in the morning.<br /><span>Newburgh in the afternoon.</span></p>
+        <p class="lede">Dia Beacon closes at 4. Newburgh is 15 minutes across the Hudson, and its galleries are open on weekend afternoons, free. Pick a day below and get a plan for it: train or car, what’s open, what’s on.</p>
+        <p class="muted tp-checked">Hours checked {CHECKED_TEXT}. They change with the seasons, so the plan links to each place.</p>
+      </div>
+      <figure class="tp-photo">
+        <Picture src={doors} widths={[400, 700, 1000]} sizes="(max-width: 860px) 100vw, 44vw" formats={['avif', 'webp']}
+          alt="The red-brick front of Holland Tunnel Gallery at 46 Chambers Street, Newburgh: a black roll-up door marked 46 beside the barred black entrance door, on a sunny winter day" loading="eager" />
+        <figcaption>{GALLERY_INFO.name}, {ADDRESS.streetAddress}, Newburgh</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wash tp-planner" id="plan">
+    <div class="wrap" style="max-width: 980px;">
+      <p class="eyebrow orange">The planner</p>
+      <h2>Plan your day</h2>
+      <form class="tp-form" data-tp-form>
+        <fieldset>
+          <legend>Which day?</legend>
+          <div class="tp-days">
+            {days.map((d) => {
+              const c = chipLabel(d);
+              return (
+                <label class:list={['tp-day', { 'is-best': diaOpen(d) && galleryOpen(d) }]}>
+                  <input type="radio" name="d" value={d} checked={d === first} />
+                  <span class="tp-wd">{c.wd}</span><span class="tp-md">{c.md}</span>
+                </label>
+              );
+            })}
+          </div>
+          <p class="tp-key"><span class="tp-key-dot" aria-hidden="true"></span>Dia and Newburgh both open</p>
+        </fieldset>
+        <fieldset>
+          <legend>How are you coming?</legend>
+          <div class="tp-seg">
+            <label><input type="radio" name="by" value="train" checked /><span>Train from NYC</span></label>
+            <label><input type="radio" name="by" value="car" /><span>By car</span></label>
+          </div>
+        </fieldset>
+      </form>
+
+      <div class="tp-plan" data-tp-plan aria-live="polite" set:html={planHtml(plan)} />
+
+      <div class="btn-row">
+        <button class="btn" type="button" data-tp-share>Send this plan</button>
+        <a class="btn ghost" href={maps}>Directions to the gallery</a>
+      </div>
+      <p class="tp-copied" data-tp-copied hidden role="status">Link copied. Paste it into a message.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap" style="max-width: 900px;">
+      <p class="eyebrow orange">Good to know</p>
+      <h2>Questions people ask</h2>
+      <div class="tp-faq">
+        {FAQ.map((f) => (
+          <article>
+            <h3>{f.q}</h3>
+            <p>{f.a}</p>
+          </article>
+        ))}
+      </div>
+      <div class="btn-row">
+        <a class="btn ghost" href="/art-in-newburgh">More art in Newburgh</a>
+        <a class="btn ghost" href="/exhibitions">See what’s on</a>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/json" id="tp-data" set:html={JSON.stringify({ gallery, shows })} />
+</Base>
+
+<script>
+  import { buildPlan, planHtml, type Travel } from '../lib/dayTrip';
+
+  const data = JSON.parse(document.getElementById('tp-data')!.textContent!);
+  const form = document.querySelector<HTMLFormElement>('[data-tp-form]')!;
+  const out = document.querySelector<HTMLElement>('[data-tp-plan]')!;
+
+  const read = () => {
+    const f = new FormData(form);
+    return { d: String(f.get('d')), by: (f.get('by') === 'car' ? 'car' : 'train') as Travel };
+  };
+  const draw = (push = true) => {
+    const { d, by } = read();
+    out.innerHTML = planHtml(buildPlan(d, by, data.gallery, data.shows[d] ?? null));
+    if (push) history.replaceState(null, '', `?d=${d}&by=${by}#plan`);
+  };
+
+  // A shared link opens on its day (if it is still one of the buttons) and travel mode.
+  const q = new URLSearchParams(location.search);
+  const want = form.querySelector<HTMLInputElement>(`input[name="d"][value="${q.get('d')}"]`);
+  if (want) want.checked = true;
+  if (q.get('by') === 'car') form.querySelector<HTMLInputElement>('input[name="by"][value="car"]')!.checked = true;
+  if (want || q.get('by')) draw(false);
+
+  form.addEventListener('change', () => draw());
+
+  const copied = document.querySelector<HTMLElement>('[data-tp-copied]')!;
+  document.querySelector('[data-tp-share]')!.addEventListener('click', async () => {
+    const { d, by } = read();
+    const link = `${location.origin}${location.pathname}?d=${d}&by=${by}`;
+    const title = 'Our Dia Beacon + Newburgh day';
+    if (navigator.share) {
+      try { await navigator.share({ title, url: link }); return; } catch (e) { if ((e as Error).name === 'AbortError') return; }
+    }
+    await navigator.clipboard.writeText(link);
+    copied.hidden = false;
+    setTimeout(() => (copied.hidden = true), 4000);
+  });
+</script>
+
+<style>
+  .tp-hero-grid { display: grid; grid-template-columns: 6fr 5fr; gap: clamp(24px, 5vw, 64px); align-items: center; }
+  .tp-big { font-family: var(--display); font-size: clamp(44px, 6.4vw, 84px); line-height: .95; letter-spacing: .01em; color: var(--htg-ink); margin: 10px 0 22px; }
+  .tp-big span { color: var(--htg-orange); }
+  .tp-checked { font-size: 14px; margin-top: 14px; }
+  .tp-photo { margin: 0; }
+  .tp-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  @media (max-width: 860px) {
+    .tp-hero-grid { grid-template-columns: 1fr; }
+    .tp-hero-grid > div { order: -1; }
+    .tp-photo img { aspect-ratio: 16 / 10; }
+  }
+
+  .tp-form { display: grid; gap: 22px; margin: 22px 0 30px; }
+  .tp-form fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .tp-form legend { font-weight: 700; color: var(--htg-ink); margin-bottom: 10px; font-size: 16px; }
+  .tp-days { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x proximity; }
+  .tp-day { position: relative; flex: none; scroll-snap-align: start; display: grid; justify-items: center; gap: 2px; min-width: 74px; padding: 10px 8px;
+    background: #fff; border: 2px solid var(--htg-rule); cursor: pointer; transition: border-color .15s, background-color .15s; }
+  .tp-day input, .tp-seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .tp-wd { font-size: 13px; text-transform: uppercase; letter-spacing: .12em; color: var(--htg-muted); }
+  .tp-md { font-family: var(--display); font-size: 24px; line-height: 1; color: var(--htg-ink); letter-spacing: .02em; }
+  .tp-day.is-best::after, .tp-key-dot { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--htg-orange); }
+  .tp-day.is-best::after { position: absolute; top: 6px; right: 6px; }
+  .tp-day:hover { border-color: var(--htg-border); }
+  .tp-day:has(input:checked) { border-color: var(--htg-ink); background: var(--htg-ink); }
+  .tp-day:has(input:checked) .tp-wd { color: #cfc8c4; }
+  .tp-day:has(input:checked) .tp-md { color: #fff; }
+  .tp-day:has(input:focus-visible), .tp-seg label:has(input:focus-visible) { outline: 3px solid var(--htg-orange); outline-offset: 2px; }
+  .tp-key { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--htg-muted); margin: 6px 0 0; }
+  .tp-key-dot { display: inline-block; }
+  .tp-seg { display: inline-flex; border: 2px solid var(--htg-ink); }
+  .tp-seg label { position: relative; }
+  .tp-seg span { display: block; padding: 10px 18px; font-weight: 600; font-size: 16px; color: var(--htg-ink); background: #fff; cursor: pointer; }
+  .tp-seg label + label span { border-left: 2px solid var(--htg-ink); }
+  .tp-seg label:has(input:checked) span { background: var(--htg-ink); color: #fff; }
+
+  .tp-plan { background: #fff; border: 1px solid var(--htg-rule); padding: clamp(20px, 4vw, 40px); }
+  .tp-plan :global(.tp-head) { font-family: var(--display); font-weight: 400; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.05; letter-spacing: .02em; color: var(--htg-ink); margin: 0 0 8px; }
+  .tp-plan :global(.tp-sum) { margin: 0 0 6px; }
+  .tp-plan :global(.tp-warn) { margin: 10px 0 0; padding: 10px 14px; border-left: 4px solid var(--htg-orange); background: #FFF4EC; font-weight: 600; color: var(--htg-ink); }
+  .tp-plan :global(.tp-steps) { list-style: none; margin: 26px 0 0; padding: 0; position: relative; }
+  .tp-plan :global(.tp-step) { display: grid; grid-template-columns: 92px 1fr; gap: 0 22px; position: relative; padding-bottom: 22px; }
+  .tp-plan :global(.tp-step::before) { content: ''; position: absolute; left: 113px; top: 8px; bottom: -8px; width: 2px; background: var(--htg-rule); }
+  .tp-plan :global(.tp-step:last-child::before) { display: none; }
+  .tp-plan :global(.tp-time) { font-weight: 700; color: var(--htg-ink); font-size: 15px; text-align: right; padding-top: 1px; white-space: nowrap; }
+  .tp-plan :global(.tp-body) { position: relative; padding-left: 22px; }
+  .tp-plan :global(.tp-body::before) { content: ''; position: absolute; left: -6px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid var(--htg-border); }
+  .tp-plan :global(.tp-dia .tp-body::before) { background: var(--htg-ink); border-color: var(--htg-ink); }
+  .tp-plan :global(.tp-htg .tp-body::before) { background: var(--htg-orange); border-color: var(--htg-orange); width: 16px; height: 16px; left: -8px; top: 4px; }
+  .tp-plan :global(.tp-move .tp-body::before) { border-style: dashed; }
+  .tp-plan :global(.tp-body h4) { margin: 0 0 4px; font-size: 19px; color: var(--htg-ink); }
+  .tp-plan :global(.tp-htg .tp-body h4) { font-family: var(--display); font-weight: 400; font-size: 28px; letter-spacing: .02em; line-height: 1.05; color: var(--htg-orange); }
+  .tp-plan :global(.tp-htg .tp-body h4 a) { text-decoration: none; }
+  .tp-plan :global(.tp-body p) { margin: 0; font-size: 16px; }
+  @media (max-width: 560px) {
+    .tp-plan :global(.tp-step) { grid-template-columns: 64px 1fr; gap: 0 14px; }
+    .tp-plan :global(.tp-step::before) { left: 77px; }
+    .tp-plan :global(.tp-time) { font-size: 13px; }
+    .tp-plan :global(.tp-body) { padding-left: 16px; }
+  }
+  .tp-copied { margin: 12px 0 0; font-weight: 600; color: var(--htg-ink); }
+
+  .tp-faq { margin-top: 18px; }
+  .tp-faq article { padding: 18px 0; border-top: 1px solid var(--htg-rule); }
+  .tp-faq article:first-child { border-top: 0; padding-top: 4px; }
+  .tp-faq h3 { margin: 0 0 6px; }
+  .tp-faq p { margin: 0; }
+</style>

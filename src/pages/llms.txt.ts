@@ -46,6 +46,7 @@ export const GET: APIRoute = async () => {
 - [Shop](${SITE_URL}/shop): the Holland Tunnel Gallery book, an artist cookbook and a tote bag
 - [About](${SITE_URL}/about): history from the 1997 Williamsburg garden shed to Paros, Greece and Newburgh
 - [Art in Newburgh](${SITE_URL}/art-in-newburgh): visitor guide to galleries, Newburgh Open Studios and nearby art and history
+- [Dia Beacon day trip planner](${SITE_URL}/dia-beacon-day-trip): a timed plan for any day: Dia Beacon in the morning, then across the Hudson to Newburgh's free galleries, by train from NYC or by car
 - [Stairmasters](${SITE_URL}/stairmasters): the staircase gallery in Williamsburg (Framed, Delft Blues)
 
 ## Key facts
