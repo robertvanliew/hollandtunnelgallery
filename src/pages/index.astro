@@ -373,7 +373,7 @@ const concerts = (soon.length ? soon : lately).slice(0, 2).map((s) => ({
         </div>
       </div>
       <div class="h-rent-pics" data-lb-group>
-        {home.rent.images.map((img) => <ViewerImage src={assetImage(img.src)} alt={img.alt} context="studio" widths={[480, 640, 960, 1280]} sizes="(max-width: 600px) 90vw, 640px" />)}
+        {home.rent.images.map((img) => <ViewerImage src={assetImage(img.src)} alt={img.alt} context="studio" widths={[480, 640, 960, 1280]} sizes="(max-width: 600px) 90vw, 640px" loading="eager" fetchpriority="low" />)}
       </div>
     </div>
   </section>
