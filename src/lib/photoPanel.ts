@@ -27,7 +27,8 @@ export const slugify = (t: string) =>
   t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 export const stId = (by: string) => `st-${slugify(by)}`;
 
-async function profileCard(p: Person, a: Archive): Promise<Card> {
+/** A person's card: their picture, roles, a short bio and a link to their profile. */
+export async function profileCard(p: Person, a: Archive): Promise<Card> {
   const yrs = htgYears(p, a);
   return {
     key: p.slug, name: p.name, href: p.url!, cta: 'View profile',

@@ -3,7 +3,10 @@
 // Targets "Dia Beacon day trip", "things to do near Dia Beacon" and "Beacon to Newburgh". The plan is
 // built by src/lib/dayTrip.ts at build time (what search engines read) and again in the browser when a
 // visitor picks a day or a way of travelling. Shareable: ?d=YYYY-MM-DD&by=train|car.
-import { Picture } from 'astro:assets';
+import Lightbox from '../components/Lightbox.astro';
+import PhotoPanels from '../components/PhotoPanels.astro';
+import ViewerImage from '../components/ViewerImage.astro';
+import { galleryPanel } from '../lib/placePanels';
 import Base from '../layouts/Base.astro';
 import '../styles/pages.css';
 import { SITE_URL, ADDRESS, GALLERY_INFO, HOURS, EMAIL } from '../lib/site';
@@ -114,9 +117,11 @@ const jsonld = {
         <p class="lede">Dia Beacon closes at 4. Newburgh is 15 minutes across the Hudson, and its galleries are open on weekend afternoons, free. Pick a day below and get a plan for it: train or car, what’s open, what’s on.</p>
         <p class="muted tp-checked">Hours checked {CHECKED_TEXT}. They change with the seasons, so the plan links to each place.</p>
       </div>
-      <figure class="tp-photo">
-        <Picture src={doors} widths={[400, 700, 1000]} sizes="(max-width: 860px) 100vw, 44vw" formats={['avif', 'webp']}
-          alt="The red-brick front of Holland Tunnel Gallery at 46 Chambers Street, Newburgh: a black roll-up door marked 46 beside the barred black entrance door, on a sunny winter day" loading="eager" />
+      <figure class="tp-photo" data-lb-group>
+        <ViewerImage src={doors} widths={[400, 700, 1000, 1400]} sizes="(max-width: 860px) 100vw, 44vw" context="gallery"
+          caption={`${GALLERY_INFO.name}, ${ADDRESS.streetAddress}, Newburgh`}
+          alt="The red-brick front of Holland Tunnel Gallery at 46 Chambers Street, Newburgh: a black roll-up door marked 46 beside the barred black entrance door, on a sunny winter day"
+          desc="The red-brick front of Holland Tunnel Gallery at 46 Chambers Street, Newburgh: a black roll-up door marked 46 beside the barred black entrance door, on a sunny winter day" loading="eager" />
         <figcaption>{GALLERY_INFO.name}, {ADDRESS.streetAddress}, Newburgh</figcaption>
       </figure>
     </div>
@@ -181,6 +186,8 @@ const jsonld = {
   </section>
 
   <script type="application/json" id="tp-data" set:html={JSON.stringify({ gallery, shows })} />
+  <PhotoPanels cards={[]} context={galleryPanel()} />
+  <Lightbox />
 </Base>
 
 <script>
@@ -229,11 +236,12 @@ const jsonld = {
   .tp-big span { color: var(--htg-orange); }
   .tp-checked { font-size: 14px; margin-top: 14px; }
   .tp-photo { margin: 0; }
-  .tp-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .tp-photo :global(.vi) { display: block; }
+  .tp-photo :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
   @media (max-width: 860px) {
     .tp-hero-grid { grid-template-columns: 1fr; }
     .tp-hero-grid > div { order: -1; }
-    .tp-photo img { aspect-ratio: 16 / 10; }
+    .tp-photo :global(img) { aspect-ratio: 16 / 10; }
   }
 
   .tp-form { display: grid; gap: 22px; margin: 22px 0 30px; }

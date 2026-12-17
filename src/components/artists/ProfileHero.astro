@@ -2,9 +2,18 @@
 import { Picture } from 'astro:assets';
 import ShareProfile from './ShareProfile.astro';
 import { STATUS, heroImage, htgYears, initials, lifeYears, rolesLine, sourceList, type Archive, type Person } from '../../lib/people';
-interface Props { p: Person; a: Archive }
-const { p, a } = Astro.props;
+/** lb: the photo viewer for the picture (the full-size file, its caption, and the show panel beside it). */
+interface Props { p: Person; a: Archive; lb?: { href: string; w: number; h: number; cap: string; context: string } }
+const { p, a, lb } = Astro.props;
 const img = heroImage(p, a);
+// A square crop of a wider photo shows it larger than its box: ask for a file wide enough for that.
+const scale = img?.focus ? Math.max(1, img.src.width / img.src.height) : 1;
+const box = 500; // the picture's width on a wide screen
+// 1200 at most when the picture may be an artwork (the site never serves artworks larger, to protect the artists);
+// a cropped portrait (imageFocus) is a photo of the person, served up to 1600 so it stays sharp on every screen.
+const cap = img?.focus ? 1600 : 1200;
+const widths = img ? [...new Set([480, 800, 1000, 1200].filter((w) => w < img.src.width && w < cap).concat(Math.min(img.src.width, cap)))] : [];
+const sizes = `(max-width: 960px) calc((100vw - 32px) * ${scale.toFixed(2)}), ${Math.round(box * scale)}px`;
 const years = htgYears(p, a);
 const life = lifeYears(p);
 const st = STATUS[p.status];
@@ -23,9 +32,16 @@ const nSources = sourceList(p).length;
     <ShareProfile p={p} />
   </div>
   {img ? (
-    <figure class:list={['hero-fig', { 'is-portrait': img.focus }]} style={`view-transition-name: art-${p.slug}${img.focus ? `; --focus: ${img.focus}` : ''}`}>
-      <Picture src={img.src} alt={img.alt} formats={['avif', 'webp']} widths={[480, 800, 1200]}
-        sizes="(max-width: 960px) calc(100vw - 32px), 460px" loading="eager" fetchpriority="high" />
+    <figure class:list={['hero-fig', { 'is-portrait': img.focus }]} style={`view-transition-name: art-${p.slug}${img.focus ? `; --focus: ${img.focus}` : ''}`}
+      data-lb-group={lb ? '' : undefined}>
+      {lb ? (
+        <a href={lb.href} data-lb data-w={lb.w} data-h={lb.h} data-alt={img.alt} data-cap={lb.cap} data-context={lb.context}
+          aria-label={`Enlarge photo: ${img.alt}`}>
+          <Picture src={img.src} alt={img.alt} formats={['avif', 'webp']} widths={widths} sizes={sizes} loading="eager" fetchpriority="high" />
+        </a>
+      ) : (
+        <Picture src={img.src} alt={img.alt} formats={['avif', 'webp']} widths={widths} sizes={sizes} loading="eager" fetchpriority="high" />
+      )}
       <figcaption>{img.alt}</figcaption>
     </figure>
   ) : (

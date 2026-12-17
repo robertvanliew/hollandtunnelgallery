@@ -2,8 +2,12 @@
 // Ported from the static demo (exhibitions.html) by scripts/port-demo-pages.py
 import Base from '../../layouts/Base.astro';
 import '../../styles/pages.css';
-import { loadArchive } from '../../lib/people';
+import { loadArchive, truncate } from '../../lib/people';
 import { Picture } from 'astro:assets';
+import Lightbox from '../../components/Lightbox.astro';
+import PhotoPanels from '../../components/PhotoPanels.astro';
+import ViewerImage from '../../components/ViewerImage.astro';
+import { showPanel } from '../../lib/photoPanel';
 import { onView, shortDate, longDate } from '../../lib/onview';
 import { eventNode } from '../../lib/jsonld';
 import { captionHtml } from '../../lib/caption';
@@ -26,6 +30,38 @@ const exhibitions = [...archive.shows.values()].filter((s) => !s.isMusic).sort((
 const byYear = new Map<number, typeof exhibitions>();
 for (const s of exhibitions) byYear.set(s.year, [...(byYear.get(s.year) ?? []), s]);
 const years = [...byYear];
+// The photo viewer: the current show's picture (with who made it, and the show), and the garden sculptures
+// from Reclamation (each with its artist, and the show).
+const plainCap = (t: string) => t.replace(/\*/g, '');
+const heroPanel = show?.image ? await showPanel(show, archive, false) : null;
+const heroCap = show ? plainCap(show.imageCaption ?? show.imageAlt ?? '') : '';
+const heroPeople = heroPanel ? await heroPanel.find(heroCap, show!.imageAlt) : [];
+const heroBy = show?.artworks ? heroCap.split(',')[0].trim() : '';
+const heroArtist = show?.artworks ? ((show.artists ?? []).includes(heroBy) ? heroBy : 'the artist') : undefined;
+// "Past exhibitions": the three most recent shows that have opened, other than the one featured above,
+// from the show data (so the list keeps itself up to date).
+const todayIso = ov?.today ?? new Date().toISOString().slice(0, 10);
+const past = exhibitions.filter((s) => s.image && s.id !== show?.id && s.startDate <= todayIso).slice(0, 3);
+// Square tiles crop wider pictures: ask for a file wide enough to stay sharp (1200 at most, to protect the artists).
+const sq = (im: ImageMetadata) => Math.max(1, im.width / im.height);
+const squareSizes = (im: ImageMetadata) => `(max-width: 560px) calc((100vw - 32px) * ${sq(im).toFixed(2)}), (max-width: 900px) calc(48vw * ${sq(im).toFixed(2)}), ${Math.round(380 * sq(im))}px`;
+const squareWidths = (im: ImageMetadata) => [...new Set([400, 700, 1000].filter((w) => w < im.width).concat(Math.min(im.width, 1200)))];
+const reclamation = archive.shows.get('reclamation-2025');
+const gardenPanel = reclamation ? await showPanel(reclamation, archive, false) : null;
+const GARDEN = [
+  { src: '/img/reclamation-2025-bursztyn-garden-sculpture.webp', alt: 'Alberto Marcos Bursztyn, wooden sculpture in the garden', cls: 'tall' },
+  { src: '/img/reclamation-2025-limpert-figure.webp', alt: 'Alexandra Limpert, welded metal figure against a brick wall', cls: 'tall' },
+  { src: '/img/reclamation-2025-thomas-wall-piece.webp', alt: 'Judy Thomas, neon-colored wire wall piece on brick', cls: 'wide' },
+  { src: '/img/reclamation-2025-lindell-garden.webp', alt: 'Julie Lindell, large assemblage sculpture on the lawn', cls: 'wide' },
+  { src: '/img/reclamation-2025-dron-sculpture.webp', alt: 'Alejandro Dron, white stone sculpture on the grass', cls: 'tall' },
+  { src: '/img/reclamation-2025-butler-guitar.webp', alt: 'Ken Butler, Black and Red Guitar, 2019', cls: 'tall' },
+  { src: '/img/reclamation-2025-gerberich-garden.webp', alt: 'Steve Gerberich, found-object figure on a green platform in the garden', cls: 'wide' },
+  { src: '/img/reclamation-2025-levenson-sculpture.webp', alt: 'Conrad Levenson, steel sculpture on a wooden post', cls: 'wide' },
+];
+const garden = await Promise.all(GARDEN.map(async (g) => {
+  const people = gardenPanel ? await gardenPanel.find(g.alt) : [];
+  return { ...g, person: gardenPanel?.keys(people), artist: g.alt.split(',')[0].trim() };
+}));
 const jsonld = show ? { "@context": "https://schema.org", ...eventNode(show, { performers: ov!.people }) } : undefined;
 ---
 <Base title={pageTitle} description={pageDescription} path="/exhibitions" active="exhibitions" jsonld={jsonld}>
@@ -36,9 +72,10 @@ const jsonld = show ? { "@context": "https://schema.org", ...eventNode(show, { p
     <div class="wrap">
       <p class="eyebrow">{kicker}</p>
       <div class="show-hero">
-        <figure style="margin:0;">
-          {show.image && <Picture src={show.image} alt={show.imageAlt!} formats={['avif', 'webp']} widths={[480, 800, 1200, 1600]}
-            sizes="(max-width: 860px) calc(100vw - 32px), 680px" loading="eager" fetchpriority="high" />}
+        <figure style="margin:0;" data-lb-group>
+          {show.image && <ViewerImage src={show.image} alt={show.imageAlt!} caption={heroCap} desc={heroCap !== show.imageAlt ? show.imageAlt : undefined}
+            artist={heroArtist} person={heroPanel?.keys(heroPeople)} context={heroPanel?.context.key}
+            widths={[480, 800, 1000, 1200]} sizes="(max-width: 860px) calc(100vw - 32px), 680px" loading="eager" fetchpriority="high" />}
           {(show.imageCaption ?? show.imageAlt) && <figcaption set:html={captionHtml(show.imageCaption ?? show.imageAlt!)} />}
         </figure>
         <div>
@@ -96,24 +133,14 @@ const jsonld = show ? { "@context": "https://schema.org", ...eventNode(show, { p
         <a class="link-arrow" href="#archive">Full archive →</a>
       </div>
       <div class="past">
-        <article>
-          <div class="img"><img src="/img/jacques-roch-fishing.webp" alt="Jacques Roch painting of colorful fishing boats and fishermen on a bright blue sea" loading="lazy"></div>
-          <p class="when">May 9 – Jun 21, 2026</p>
-          <h3>Le Monde Fantastique de Jacques</h3>
-          <p>The comic-strip worlds of French painter Jacques Roch, whose rebellious drawings ran in Paris underground papers before he settled in Williamsburg.</p>
-        </article>
-        <article>
-          <div class="img"><img src="/img/dark-abyss-of-time-2026-slick-slippage.webp" alt="Greg Slick, Slippage, 2025: a rusted iron wheel fragment among drawn stones and branches" loading="lazy"></div>
-          <p class="when">Mar 7 – Apr 12, 2026</p>
-          <h3>The Dark Abyss of Time</h3>
-          <p>Curated by Greg Slick. Corinne Beardsley, Jeffrey Benjamin &amp; University of Maine students, Alison Owen, Greg Slick, Michael Tarbi and Susan Walsh on time and material memory.</p>
-        </article>
-        <article>
-          <div class="img"><img src="/img/reclamation-2025-poster.webp" alt="Poster for Reclamation: Lost and Found in Newburgh, Holland Tunnel Revisited, 2025" loading="lazy"></div>
-          <p class="when">Aug 23 – Oct 26, 2025</p>
-          <h3>Reclamation: Lost and Found in Newburgh</h3>
-          <p>Curated by Janet Rutkowski and Alexandra Limpert. The show that brought Holland Tunnel back, with 24 artists indoors and in the garden.</p>
-        </article>
+        {past.map((p) => (
+          <article>
+            <div class="img"><Picture src={p.image!} alt={p.imageAlt!} formats={['avif', 'webp']} widths={squareWidths(p.image!)} sizes={squareSizes(p.image!)} loading="lazy" decoding="async" /></div>
+            <p class="when">{p.dates}</p>
+            <h3><a href={p.url}>{p.title}</a></h3>
+            {(p.description ?? p.about?.[0]) && <p>{truncate((p.description ?? p.about![0])!, 190)}</p>}
+          </article>
+        ))}
       </div>
     </div>
   </section>
@@ -122,15 +149,10 @@ const jsonld = show ? { "@context": "https://schema.org", ...eventNode(show, { p
     <div class="wrap">
       <p class="eyebrow orange">Reclamation, 2025</p>
       <h2>Sculpture in the garden</h2>
-      <div class="gallery">
-        <figure class="tall"><img src="/img/reclamation-2025-bursztyn-garden-sculpture.webp" alt="Alberto Marcos Bursztyn, wooden sculpture in the garden" loading="lazy"><figcaption class="sr-only">Alberto Marcos Bursztyn</figcaption></figure>
-        <figure class="tall"><img src="/img/reclamation-2025-limpert-figure.webp" alt="Alexandra Limpert, welded metal figure against a brick wall" loading="lazy"></figure>
-        <figure class="wide"><img src="/img/reclamation-2025-thomas-wall-piece.webp" alt="Judy Thomas, neon-colored wire wall piece on brick" loading="lazy"></figure>
-        <figure class="wide"><img src="/img/reclamation-2025-lindell-garden.webp" alt="Julie Lindell, large assemblage sculpture on the lawn" loading="lazy"></figure>
-        <figure class="tall"><img src="/img/reclamation-2025-dron-sculpture.webp" alt="Alejandro Dron, white stone sculpture on the grass" loading="lazy"></figure>
-        <figure class="tall"><img src="/img/reclamation-2025-butler-guitar.webp" alt="Ken Butler, Black and Red Guitar, 2019" loading="lazy"></figure>
-        <figure class="wide"><img src="/img/reclamation-2025-gerberich-garden.webp" alt="Steve Gerberich, found-object figure on a green platform in the garden" loading="lazy"></figure>
-        <figure class="wide"><img src="/img/reclamation-2025-levenson-sculpture.webp" alt="Conrad Levenson, steel sculpture on a wooden post" loading="lazy"></figure>
+      <div class="gallery" data-lb-group>
+        {garden.map((g) => (
+          <figure class={g.cls}><ViewerImage src={g.src} alt={g.alt} artist={g.artist} person={g.person} context={gardenPanel?.context.key} /></figure>
+        ))}
       </div>
     </div>
   </section>
@@ -167,4 +189,7 @@ const jsonld = show ? { "@context": "https://schema.org", ...eventNode(show, { p
 
 
 <script src="/js/site.js" is:inline defer></script>
+  {heroPanel && <PhotoPanels cards={heroPanel.used()} context={heroPanel.context} />}
+  {gardenPanel && <PhotoPanels cards={gardenPanel.used().filter((c) => !heroPanel?.used().some((h) => h.key === c.key))} context={gardenPanel.context} />}
+  <Lightbox />
 </Base>

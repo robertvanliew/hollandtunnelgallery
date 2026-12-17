@@ -3,20 +3,28 @@
 import Base from '../layouts/Base.astro';
 import '../styles/pages.css';
 import { onView, longDate } from '../lib/onview';
-import { Picture } from 'astro:assets';
 // Texts and pictures: src/data/pages/about.json (admin panel: "About page"). Address, hours and social
 // links: src/data/gallery.json. The "Is it still open?" answer is written from the hours and the show data.
 import about from '../data/pages/about.json';
-import { asset, publicImageSize } from '../lib/assets';
+import { asset } from '../lib/assets';
 import { ADDRESS, CITY_REGION, GALLERY_INFO, HOURS, SOCIAL_URLS, AND_BY_APPOINTMENT, hoursPlain } from '../lib/site';
 import { hasOpenDays } from '../lib/hours';
+import Lightbox from '../components/Lightbox.astro';
+import PhotoPanels from '../components/PhotoPanels.astro';
+import ViewerImage from '../components/ViewerImage.astro';
+import { profileCard } from '../lib/photoPanel';
+import { loadArchive } from '../lib/people';
+import { galleryPanel, parosPanel } from '../lib/placePanels';
 const ov = await onView();
 const hoursNote = hasOpenDays(HOURS) ? `It’s open ${hoursPlain(HOURS)}${AND_BY_APPOINTMENT}.` : HOURS.byAppointment ? "It’s open by appointment." : '';
 const openAnswer = hasOpenDays(HOURS)
   ? `Yes. ${GALLERY_INFO.name} is open ${hoursPlain(HOURS)}${AND_BY_APPOINTMENT}, at ${ADDRESS.streetAddress} in ${CITY_REGION}.`
   : `Yes. ${GALLERY_INFO.name} is open${HOURS.byAppointment ? ' by appointment' : ''} at ${ADDRESS.streetAddress} in ${CITY_REGION}.`;
 const founderImg = about.founder.image?.src ? asset(about.founder.image.src) : null;
-const founderSize = typeof founderImg === 'string' ? await publicImageSize(founderImg) : null;
+// The photo viewer: Paulien's photo previews her profile; Paros and the gallery today each get their panel.
+const archive = await loadArchive();
+const paulien = archive.bySlug.get('paulien-lethen');
+const paulienCard = paulien?.published ? await profileCard(paulien, archive) : null;
 const jsonld = {
   "@context": "https://schema.org",
   "@graph": [
@@ -91,10 +99,9 @@ const jsonld = {
   <!-- Paulien -->
   <section>
     <div class="wrap split">
-      <figure style="margin:0; max-width: 460px;">
-        {typeof founderImg === 'string' && <img src={founderImg} width={founderSize?.width} height={founderSize?.height} loading="lazy"
-             alt={about.founder.image.alt}>}
-        {founderImg && typeof founderImg !== 'string' && <Picture src={founderImg} alt={about.founder.image.alt} formats={['avif', 'webp']} widths={[460, 712]} sizes="(max-width: 900px) 100vw, 460px" loading="lazy" />}
+      <figure style="margin:0; max-width: 460px;" data-lb-group>
+        {founderImg && <ViewerImage src={founderImg} alt={about.founder.image.alt} person={paulienCard?.key} context="gallery"
+          widths={[460, 712, 920]} sizes="(max-width: 900px) 100vw, 460px" />}
       </figure>
       <div>
         <p class="eyebrow orange">{about.founder.label}</p>
@@ -116,10 +123,8 @@ const jsonld = {
         <Fragment set:html={about.paros.body} />
         {about.paros.interview.url && <p class="muted"><a href={about.paros.interview.url} rel="noopener">{about.paros.interview.label}</a></p>}
       </div>
-      <div class="duo">
-        {about.paros.images.map((img) => { const a = asset(img.src); return typeof a === 'string'
-          ? <img src={a} alt={img.alt} loading="lazy">
-          : <Picture src={a} alt={img.alt} formats={['avif', 'webp']} widths={[400, 800]} sizes="(max-width: 900px) 50vw, 300px" loading="lazy" />; })}
+      <div class="duo" data-lb-group>
+        {about.paros.images.map((img) => <ViewerImage src={asset(img.src)} alt={img.alt} context="paros" widths={[400, 600, 800, 1200]} sizes="(max-width: 900px) 60vw, 520px" />)}
       </div>
     </div>
   </section>
@@ -152,10 +157,8 @@ const jsonld = {
   <!-- Today -->
   <section>
     <div class="wrap split flip">
-      <div class="duo">
-        {about.today.images.map((img) => { const a = asset(img.src); return typeof a === 'string'
-          ? <img src={a} alt={img.alt} loading="lazy">
-          : <Picture src={a} alt={img.alt} formats={['avif', 'webp']} widths={[400, 800]} sizes="(max-width: 900px) 50vw, 300px" loading="lazy" />; })}
+      <div class="duo" data-lb-group>
+        {about.today.images.map((img) => <ViewerImage src={asset(img.src)} alt={img.alt} context="gallery" widths={[400, 600, 800, 1200]} sizes="(max-width: 900px) 60vw, 520px" />)}
       </div>
       <div>
         <p class="eyebrow orange">{about.today.label}</p>
@@ -208,4 +211,7 @@ const jsonld = {
 
 
 <script src="/js/site.js" is:inline defer></script>
+  <PhotoPanels cards={paulienCard ? [paulienCard] : []} context={galleryPanel()} />
+  <PhotoPanels cards={[]} context={parosPanel()} />
+  <Lightbox />
 </Base>

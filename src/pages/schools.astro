@@ -5,6 +5,12 @@ import Base from '../layouts/Base.astro';
 import '../styles/pages.css';
 import { ADDRESS, SITE_URL } from '../lib/site';
 import { breadcrumbs } from '../lib/jsonld';
+import Lightbox from '../components/Lightbox.astro';
+import PhotoPanels from '../components/PhotoPanels.astro';
+import ViewerImage from '../components/ViewerImage.astro';
+import { galleryPanel } from '../lib/placePanels';
+import { Picture } from 'astro:assets';
+import galleryWall from '../assets/shows/the-dark-abyss-of-time-installation-view-2026.jpg';
 
 const faqs = [
   ['What does a visit cost?', 'Rates depend on group size and the program. Ask us, and tell us how your school plans to pay (school budget, Title IV-A, BOCES, PTA or a grant) so we can send the right paperwork.'],
@@ -44,8 +50,8 @@ const jsonld = {
   active="schools"
   jsonld={jsonld}
 >
-  <section class="page-hero">
-    <img src="/img/gallery-installation-view-1.webp" width="1200" height="1600" alt="Textile works and small sculptures on white plinths in the Holland Tunnel gallery" />
+  <section class="page-hero schools-hero">
+    <Picture src={galleryWall} alt="Works from The Dark Abyss of Time on a white wall of the Holland Tunnel gallery, under two hanging lamps" formats={['avif', 'webp']} widths={[800, 1200, 1600, 2000]} sizes="100vw" loading="eager" fetchpriority="high" />
     <div class="wrap">
       <p class="eyebrow" style="color:#fff;">School visits · Grades 6–12</p>
       <h1>Class is in <span>the gallery</span></h1>
@@ -105,7 +111,7 @@ const jsonld = {
         <p class="muted">Each film also lives on the artist’s profile, so students can watch again before or after the visit.</p>
         <div class="btn-row"><a class="btn light" href="/artists">Browse the artists</a></div>
       </div>
-      <img src="/img/gallery-installing-a-show.webp" alt="An artist installing a sculpture in the high-ceilinged gallery" loading="lazy" style="width:100%;max-height:420px;object-fit:cover;" />
+      <div data-lb-group><ViewerImage src="/img/gallery-installing-a-show.webp" alt="An artist installing a sculpture in the high-ceilinged gallery" context="gallery" imgStyle="display:block;width:100%;height:auto;max-height:420px;object-fit:cover;" /></div>
     </div>
   </section>
 
@@ -214,6 +220,8 @@ const jsonld = {
       </form>
     </div>
   </section>
+  <PhotoPanels cards={[]} context={galleryPanel()} />
+  <Lightbox />
 </Base>
 
 <script>

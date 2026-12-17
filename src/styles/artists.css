@@ -87,6 +87,7 @@ h1, h2, h3 { color: var(--ink); }
 .roles { font: 400 22px/1.2 var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); margin: 16px 0 0; }
 .hero .lede { margin: 18px 0 0; }
 .hero-fig { margin: 0; }
+.hero-fig > a[data-lb] { display: block; }
 .hero-fig img { width: 100%; max-height: 520px; object-fit: cover; border: 1px solid var(--border); }
 .hero-fig.art img { object-fit: contain; width: auto; max-width: 100%; height: auto; }
 /* A photo of the artist, cropped to a square frame around the point set in imageFocus */
@@ -286,6 +287,10 @@ ul.plain li.no-y { display: block; }
 .st-photo figcaption { margin-top: 8px; font-size: 13px; line-height: 1.45; color: var(--muted); }
 .st-statement::after { content: ''; display: block; clear: both; }
 @media (max-width: 700px) { .st-photo { float: none; width: 100%; margin: 0 0 16px; } }
+.st-statement .st-next { clear: both; margin: 18px 0 0; }
+.st-next a { display: inline-block; padding: 12px 0; font-size: 15px; font-weight: 500; color: var(--text); text-decoration: none; }
+.st-next b { font-weight: 700; color: var(--ink); text-decoration: underline; text-decoration-color: var(--orange); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) { .st-next a:hover b { text-decoration-thickness: 3px; } }
 .st-statement p { font-size: 16px; line-height: 1.65; color: var(--text); margin: 0 0 12px; }
 .st-side { position: sticky; top: 24px; padding: 22px 22px 6px; background: #fff; border: 1px solid var(--border); border-top: 3px solid var(--orange); }
 .st-side .block-h { font-size: 24px; margin-bottom: 12px; }

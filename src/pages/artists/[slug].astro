@@ -11,6 +11,10 @@ import ProfileSidebar from '../../components/artists/ProfileSidebar.astro';
 import ArtistFilm from '../../components/artists/ArtistFilm.astro';
 import { heroImage, loadArchive, rolesLine, truncate } from '../../lib/people';
 import { profileGraph } from '../../lib/jsonld';
+import Lightbox from '../../components/Lightbox.astro';
+import PhotoPanels from '../../components/PhotoPanels.astro';
+import { showPanel } from '../../lib/photoPanel';
+import { rightsLine } from '../../lib/imageRights';
 import '../../styles/artists.css';
 
 export async function getStaticPaths() {
@@ -26,6 +30,24 @@ const share = hero ? await getImage({ src: hero.src, width: 1200, format: 'jpg' 
 const ownImage = p.image ? share?.src : undefined; // Person.image only when the picture is of their own work/them
 const role = rolesLine(p).split(' · ')[0];
 const filmThumb = p.video ? (await getImage({ src: p.video.poster, width: 1280, format: 'jpg' })).src : undefined;
+
+// The profile picture opens in the photo viewer, with their latest show beside it (and a link to it).
+const latest = p.showIds.map((id) => a.shows.get(id)).find(Boolean);
+const heroPanel = hero && latest ? await showPanel(latest, a, false) : null;
+let heroLb: { href: string; w: number; h: number; cap: string; context: string } | undefined;
+if (hero && latest && heroPanel) {
+  const full = await getImage({ src: hero.src, width: Math.min(hero.src.width, 1200), format: 'webp' });
+  const escH = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  // The same photo with a statement carries a fuller description of what it shows.
+  const desc = latest.statements?.find((st) => st.photo?.src === hero.src.src)?.photoAlt;
+  // Without a picture of their own, it is the show's picture: a painting is credited to whoever made it.
+  const by = (latest.imageCaption ?? '').replace(/\*/g, '').split(',')[0].trim();
+  const artwork = !p.image && latest.artworks ? ((latest.artists ?? []).includes(by) ? by : 'the artist') : undefined;
+  heroLb = {
+    href: full.src, w: hero.src.width, h: hero.src.height, context: heroPanel.context.key,
+    cap: escH(hero.alt) + (desc && desc !== hero.alt ? `<span class="lb-desc">${escH(desc)}</span>` : '') + rightsLine(artwork),
+  };
+}
 ---
 <Base
   title={`${p.name} · ${role} | Holland Tunnel Gallery`.length <= 62 ? `${p.name} · ${role} | Holland Tunnel Gallery` : `${p.name} | Holland Tunnel Gallery`}
@@ -40,7 +62,7 @@ const filmThumb = p.video ? (await getImage({ src: p.video.poster, width: 1280, 
 >
   <Breadcrumb items={[{ name: 'Artists & Musicians', href: '/artists' }, { name: p.name }]} />
   <article class="profile" data-status={p.status}>
-    <ProfileHero p={p} a={a} />
+    <ProfileHero p={p} a={a} lb={heroLb} />
     <div class="cols">
       <div class="main-col">
         <Biography p={p} />
@@ -52,4 +74,6 @@ const filmThumb = p.video ? (await getImage({ src: p.video.poster, width: 1280, 
       <ProfileSidebar p={p} a={a} />
     </div>
   </article>
+  {heroLb && heroPanel && <PhotoPanels cards={[]} context={heroPanel.context} />}
+  {heroLb && <Lightbox />}
 </Base>

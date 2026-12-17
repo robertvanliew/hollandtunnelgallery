@@ -175,7 +175,8 @@ blockquote cite { font-style: normal; font-size: 14px; color: var(--htg-muted); 
 @media (max-width: 860px) { .split, .split.flip { grid-template-columns: 1fr; } .split.flip > :first-child { order: 0; } }
 .duo { display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px; }
 .duo img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 3/4; }
-.duo img:first-child { aspect-ratio: auto; }
+.duo > img:first-child, .duo > .vi:first-child img { aspect-ratio: auto; }
+.duo > .vi { display: block; min-width: 0; }
 
 /* ---------- Dark (nightlife) ---------- */
 .dark { background: var(--htg-ink); color: #d8d4d4; }
@@ -205,6 +206,8 @@ blockquote cite { font-style: normal; font-size: 14px; color: var(--htg-muted); 
 @media (max-width: 700px) {
   .page-hero::after { background: linear-gradient(to top, rgba(0,0,0,.85) 0%, rgba(0,0,0,.6) 60%, rgba(0,0,0,.35) 100%); }
 }
+/* Schools: the photo behind the heading is a busy wall of works; darken the side the words sit on. */
+.schools-hero::after { background: linear-gradient(90deg, rgba(0,0,0,.82) 0%, rgba(0,0,0,.62) 55%, rgba(0,0,0,.18) 100%), linear-gradient(to top, rgba(0,0,0,.6) 0%, rgba(0,0,0,0) 60%); }
 .page-hero .wrap { position: relative; z-index: 1; padding-block: clamp(40px, 7vw, 80px); width: 100%; }
 .page-hero h1 { color: #fff; }
 .page-hero h1 span { color: var(--htg-orange-light); }
@@ -229,6 +232,8 @@ blockquote cite { font-style: normal; font-size: 14px; color: var(--htg-muted); 
 
 .gallery { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 220px; gap: 10px; }
 .gallery figure { margin: 0; overflow: hidden; background: var(--htg-wash); }
+.gallery figure > a { display: block; height: 100%; }
+.gallery picture { display: contents; }
 .gallery img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
 .gallery figure:hover img { transform: scale(1.03); }
 .gallery .tall { grid-row: span 2; }
@@ -281,6 +286,10 @@ textarea { min-height: 140px; resize: vertical; }
 .past article img { width: 100%; height: 100%; object-fit: cover; }
 .past .when { font-family: var(--display); font-size: 20px; color: var(--htg-orange); letter-spacing: .05em; margin: 0 0 4px; }
 .past p { font-size: 15px; }
+.past article { position: relative; }
+.past h3 a { color: inherit; text-decoration: none; }
+.past h3 a::after { content: ""; position: absolute; inset: 0; } /* the whole card is the link */
+@media (hover: hover) and (pointer: fine) { .past article:hover h3 { color: var(--htg-orange); } }
 
 .year-list { list-style: none; padding: 0; margin: 0; }
 .year-list li { display: grid; grid-template-columns: 90px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--htg-rule); }

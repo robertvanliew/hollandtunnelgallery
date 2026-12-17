@@ -23,6 +23,8 @@ import { loadArchive } from '../lib/people';
 import PlanVisit from '../components/PlanVisit.astro';
 import Lightbox from '../components/Lightbox.astro';
 import PhotoPanels from '../components/PhotoPanels.astro';
+import ViewerImage from '../components/ViewerImage.astro';
+import { studioPanel } from '../lib/placePanels';
 import { showPanel, stId } from '../lib/photoPanel';
 import { imageObject, rightsLine } from '../lib/imageRights';
 import { maps, GEO, placeGoogle } from '../lib/maps';
@@ -370,8 +372,8 @@ const concerts = (soon.length ? soon : lately).slice(0, 2).map((s) => ({
           <a class="h-btn h-btn--line" href="/rent">See the studio</a>
         </div>
       </div>
-      <div class="h-rent-pics">
-        {home.rent.images.map((img) => <Picture src={assetImage(img.src)} alt={img.alt} formats={['avif', 'webp']} widths={[320, 480, 640, 960]} sizes="(max-width: 600px) 45vw, 330px" loading="lazy" decoding="async" />)}
+      <div class="h-rent-pics" data-lb-group>
+        {home.rent.images.map((img) => <ViewerImage src={assetImage(img.src)} alt={img.alt} context="studio" widths={[480, 640, 960, 1280]} sizes="(max-width: 600px) 90vw, 640px" />)}
       </div>
     </div>
   </section>
@@ -427,10 +429,11 @@ const concerts = (soon.length ? soon : lately).slice(0, 2).map((s) => ({
 
 <script src="/js/site.js" is:inline defer></script>
 {heroPanel && <PhotoPanels cards={heroPanel.used()} context={heroPanel.context} />}
+{home.rent.images.length > 0 && <PhotoPanels cards={[]} context={studioPanel()} />}
 {works.length > 1 && <script>
   // "See all 3 works" opens the photo viewer on the hero painting; its arrows then page through the rest.
   document.querySelector('[data-open-works]')?.addEventListener('click', (e) =>
     (e.currentTarget as HTMLElement).closest('figure')?.querySelector<HTMLAnchorElement>('a[data-lb]')?.click());
 </script>}
-{heroPanel && <Lightbox />}
+{(heroPanel || home.rent.images.length > 0) && <Lightbox />}
 </Base>

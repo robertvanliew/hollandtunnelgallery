@@ -142,7 +142,7 @@ const jsonld = {
           <figure class={p.cls}>
             <a href={FULL[i].src} data-lb data-w={p.src.width} data-h={p.src.height} data-alt={p.alt} data-cap={escH(p.alt) + rightsLine()} aria-label={`Open photo: ${p.alt}`}>
               <Picture src={p.src} alt={p.alt} formats={['avif', 'webp']} widths={[480, 900, 1500]}
-                sizes={p.cls?.includes('wide') ? '(max-width: 760px) 100vw, 640px' : '(max-width: 760px) 50vw, 320px'} loading="lazy" decoding="async" />
+                sizes={p.cls?.includes('wide') ? '(max-width: 760px) 100vw, 900px' : '(max-width: 760px) 100vw, 640px'} loading="lazy" decoding="async" />
             </a>
           </figure>
         ))}

@@ -143,7 +143,8 @@
 .h-rent p:not(.h-kicker) { max-width: 46ch; margin: 0 0 28px; font-size: 18px; }
 .h-rent-pics { flex: 1.2 1 460px; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-block: 40px; }
 .h-rent-pics img { display: block; width: 100%; height: clamp(260px, 30vw, 420px); object-fit: cover; }
-.h-rent-pics picture + picture { margin-top: 48px; }
+.h-rent-pics .vi { display: block; }
+.h-rent-pics .vi + .vi { margin-top: 48px; }
 .h-rent :focus-visible { outline-color: var(--ink); }
 
 /* visit */

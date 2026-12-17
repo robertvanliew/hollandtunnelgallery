@@ -175,7 +175,16 @@ img { -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none; }
   background: var(--ink); color: #fff; border: 1px solid rgba(255, 255, 255, .35); font: 600 15px/1 var(--body); cursor: pointer;
   opacity: 0; transform: translateY(8px);
   transition: opacity .2s ease, transform .2s var(--ease-out, ease-out), background-color .15s; }
+.back-jump[hidden] { display: none; }
+.back-jump:not(.is-in) { pointer-events: none; }
 .back-jump.is-in { opacity: 1; transform: none; }
+/* Reading on: it slips below the edge so it never sits on the text; scrolling up brings it back. */
+.back-jump.is-in.is-tucked { opacity: 0; transform: translateY(calc(100% + 24px)); pointer-events: none; }
 .back-jump:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
 @media (hover: hover) and (pointer: fine) { .back-jump:hover { background: #333; } }
+@media (max-width: 600px) { .back-jump { left: 50%; translate: -50% 0; max-width: calc(100vw - 32px); white-space: nowrap;
+  bottom: max(12px, env(safe-area-inset-bottom)); box-shadow: 0 6px 20px rgba(0, 0, 0, .22); } }
+/* Back where they were: the card they left from glows for a moment (scripts/back-jump.ts) */
+@keyframes back-spot { 0%, 35% { background-color: rgba(231, 93, 24, .12); box-shadow: 0 0 0 12px rgba(231, 93, 24, .12); } 100% { background-color: transparent; box-shadow: 0 0 0 12px transparent; } }
+.back-spot { animation: back-spot 2.6s ease-out; }
 @media print { .back-jump { display: none; } }

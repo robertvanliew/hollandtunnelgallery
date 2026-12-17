@@ -1,0 +1,53 @@
+---
+// A picture that opens in the photo viewer (Lightbox.astro), with its caption, credit and side panel.
+// Put it inside an element with data-lb-group (the viewer pages through every photo in that group), and
+// render the panel it names (data-context: a <PhotoPanels context> on the page; data-person: a card).
+// src is an optimized image (src/assets) or a /public path, served as is.
+import { Picture, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { publicImageSize } from '../lib/assets';
+import { rightsLine } from '../lib/imageRights';
+
+interface Props {
+  src: ImageMetadata | string;
+  alt: string;
+  /** The viewer's caption (plain text); the alt text when not given. */
+  caption?: string;
+  /** A fuller description under the caption. */
+  desc?: string;
+  /** For an artwork: who made it ("© … All rights reserved."). Otherwise the photo is credited to the gallery. */
+  artist?: string;
+  context?: string;
+  person?: string;
+  widths?: number[];
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  class?: string;
+  /** Attributes for the picture itself (style, view-transition-name...). */
+  imgStyle?: string;
+  /** Never shown wider than the file itself (a small file stays sharp, centered, instead of blurring). */
+  noUpscale?: boolean;
+}
+const { src, alt, caption, desc, artist, context, person, widths = [480, 800, 1200], sizes = '100vw', loading = 'lazy', fetchpriority, class: cls, imgStyle: style0, noUpscale } = Astro.props;
+const escH = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+let href: string, w: number, h: number;
+if (typeof src === 'string') {
+  const size = await publicImageSize(src);
+  href = src; w = size?.width ?? 1200; h = size?.height ?? 900;
+} else {
+  href = (await getImage({ src, width: Math.min(src.width, artist ? 1200 : 1800), format: "webp" })).src; // artworks: 1200 at most, to protect the artists
+  w = src.width; h = src.height;
+}
+const imgStyle = noUpscale ? [style0, `display: block; max-width: min(100%, ${w}px); margin-inline: auto`].filter(Boolean).join('; ') : style0;
+const title = caption ?? alt;
+const cap = escH(title) + (desc && desc !== title ? `<span class="lb-desc">${escH(desc)}</span>` : '') + rightsLine(artist);
+const ws = typeof src === 'string' ? [] : [...new Set(widths.filter((x) => x < src.width).concat(Math.min(src.width, Math.max(...widths))))];
+---
+<a class:list={['vi', cls]} href={href} data-lb data-w={w} data-h={h} data-alt={title} data-cap={cap}
+  data-context={context} data-person={person} aria-label={`Enlarge photo: ${title}`}>
+  {typeof src === 'string'
+    ? <img src={src} alt={alt} width={w} height={h} loading={loading} decoding="async" fetchpriority={fetchpriority} style={imgStyle} />
+    : <Picture src={src} alt={alt} formats={['avif', 'webp']} widths={ws} sizes={sizes} loading={loading} decoding="async" fetchpriority={fetchpriority} style={imgStyle} />}
+</a>

@@ -3,7 +3,10 @@
 // the visitor then sees an order summary with a reference number. No payment is taken online.
 import Base from '../../layouts/Base.astro';
 import '../../styles/shop.css';
-import { Picture, getImage } from 'astro:assets';
+import { getImage } from 'astro:assets';
+import Lightbox from '../../components/Lightbox.astro';
+import PhotoPanels from '../../components/PhotoPanels.astro';
+import ViewerImage from '../../components/ViewerImage.astro';
 import { PRODUCTS, getProduct, money, MAX_QTY } from '../../lib/shop';
 import { SITE_URL, ADDRESS, CITY_REGION } from '../../lib/site';
 
@@ -12,6 +15,11 @@ export function getStaticPaths() {
 }
 const p = getProduct(Astro.params.slug!)!;
 const url = `${SITE_URL}/shop/${p.slug}`;
+// The photo viewer's side panel: the product, its price, and a way to order it.
+const productPanel = {
+  key: 'product', kicker: p.kind, title: p.title, meta: `${money(p.price)} + shipping, or free pickup`,
+  text: p.summary, people: [], href: '#order', cta: 'Order this',
+};
 const jpgs = await Promise.all(p.images.map((im) => getImage({ src: im.src, format: 'jpeg', width: 1200 })));
 const jsonld = {
   '@context': 'https://schema.org',
@@ -55,10 +63,10 @@ const jsonld = {
     <div class="s-wrap">
       <p class="s-crumb"><a href="/shop">Shop</a> / {p.kind}</p>
       <div class="s-product">
-        <div class="s-pics">
+        <div class="s-pics" data-lb-group>
           {p.images.map((im, i) => (
-            <Picture src={im.src} alt={im.alt} formats={['avif', 'webp']} widths={[480, 800, 1200]}
-              sizes="(max-width: 900px) 100vw, 680px" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} />
+            <ViewerImage src={im.src} alt={im.alt} context="product" widths={[480, 800, 1200, 1600]}
+              sizes={i === 0 || p.images.length === 1 ? '(max-width: 900px) 100vw, 680px' : '(max-width: 900px) 50vw, 340px'} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : undefined} noUpscale={im.src.width < 700} />
           ))}
         </div>
 
@@ -70,7 +78,7 @@ const jsonld = {
           {p.artist && <p>Illustration by <a href={p.artist.url}>{p.artist.name}</a>.</p>}
           <ul class="s-details">{p.details.map((d) => <li>{d}</li>)}</ul>
 
-          <form class="s-order" method="POST" action="/api/forms" data-shop-order data-price={p.price} data-title={p.title}>
+          <form class="s-order" id="order" method="POST" action="/api/forms" data-shop-order data-price={p.price} data-title={p.title}>
             <input type="hidden" name="form-name" value="shop-order" />
             <input type="hidden" name="product" value={p.slug} />
             <p class="vh"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off" /></label></p>
@@ -126,6 +134,8 @@ const jsonld = {
       </div>
     </div>
   </section>
+  <PhotoPanels cards={[]} context={productPanel} />
+  <Lightbox />
 </Base>
 
 <script>

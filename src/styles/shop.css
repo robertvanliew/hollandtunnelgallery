@@ -38,6 +38,7 @@
 .s-product { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 40px clamp(32px, 5vw, 72px); align-items: start; }
 @media (max-width: 900px) { .s-product { grid-template-columns: 1fr; } }
 .s-pics { display: grid; gap: 12px; }
+.s-pics > .vi { display: block; min-width: 0; }
 .s-pics img { width: 100%; height: auto; max-height: 720px; object-fit: contain; background: #fff; border: 1px solid var(--border); padding: 12px; }
 .s-pics:has(> :nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .s-pics:has(> :nth-child(2)) > :first-child { grid-column: 1 / -1; }
