@@ -26,6 +26,7 @@ import PhotoPanels from '../components/PhotoPanels.astro';
 import ViewerImage from '../components/ViewerImage.astro';
 import { studioPanel } from '../lib/placePanels';
 import { showPanel, stId } from '../lib/photoPanel';
+import { showPhoto } from '../lib/showPhoto';
 import { imageObject, rightsLine } from '../lib/imageRights';
 import { maps, GEO, placeGoogle } from '../lib/maps';
 const ov = await onView();
@@ -123,7 +124,8 @@ const works = show?.image ? await Promise.all([
   const artist = by && (show.artists ?? []).includes(by) ? by : undefined;
   const cap = captionHtml(w.caption) + (plain(w.caption) !== w.alt ? `<span class="lb-desc">${escH(w.alt)}</span>` : '') +
     rightsLine(show.artworks ? (artist ?? 'the artist') : undefined);
-  return { ...w, people, full, artist, cap };
+  const small = await getImage({ src: w.image, width: 192, height: 192, fit: 'cover', format: 'webp' });
+  return { ...w, people, full, artist, cap, small: small.src };
 })) : [];
 if (show) for (const w of works) {
   const artistCard = w.artist ? heroPanel!.cards.get(w.artist) : undefined;
@@ -151,9 +153,14 @@ const aboutShow = ov && ov.status !== 'between' && show ? {
 // Recent shows: the newest exhibitions with a photo, after the one in the hero.
 const archive = await loadArchive();
 const recent = [...archive.shows.values()]
-  .filter((s) => !s.isMusic && s.image && s.id !== show?.id)
+  .filter((s) => !s.isMusic && (s.image || s.cardImage) && s.id !== show?.id)
   .sort((a, b) => b.startDate.localeCompare(a.startDate))
   .slice(0, 4);
+// Each opens large in the photo viewer, with the show beside it (src/lib/showPhoto.ts).
+const recentPhotos = await Promise.all(recent.map((s) => showPhoto(s, archive)));
+// Square cards cut off the ends of a wider picture: ask for a file wide enough to stay sharp.
+const cardSizes = (im: ImageMetadata) => { const k = Math.max(1, im.width / im.height); return `(max-width: 600px) ${Math.round(72 * k)}vw, (max-width: 1100px) ${Math.round(48 * k)}vw, ${Math.round(300 * k)}px`; };
+const cardWidths = (im: ImageMetadata) => [...new Set([320, 640, 960].filter((w) => w < im.width).concat(Math.min(im.width, 1200)))];
 // Artists block: everyone with a profile page, the most-shown first, as a sample of the archive.
 const profiled = archive.people.filter((p) => p.published);
 const chips = [...profiled].sort((a, b) => b.showIds.length - a.showIds.length || a.name.localeCompare(b.name)).slice(0, 16)
@@ -220,7 +227,7 @@ const concerts = (soon.length ? soon : lately).slice(0, 2).map((s) => ({
         {/* The show's other works: not on the page, but the photo viewer pages through them after this one. */}
         {works.slice(1).map((w) => (
           <a hidden href={w.full.src} data-lb data-w={w.image.width} data-h={w.image.height} data-alt={plain(w.caption)}
-            data-cap={w.cap} data-person={heroPanel!.keys(w.people)} data-context={heroPanel!.context.key} tabindex="-1">{plain(w.caption)}</a>
+            data-cap={w.cap} data-person={heroPanel!.keys(w.people)} data-context={heroPanel!.context.key} data-thumb={w.small} tabindex="-1">{plain(w.caption)}</a>
         ))}
         {(show.imageCaption ?? show.imageAlt) && (
           <figcaption>
@@ -302,11 +309,11 @@ const concerts = (soon.length ? soon : lately).slice(0, 2).map((s) => ({
         <h2 class="h-h2">{home.recent.heading}</h2>
         <a class="h-more" href="/exhibitions">All exhibitions since 1997 →</a>
       </div>
-      <ul class="h-shows">
-        {recent.map((s) => (
+      <ul class="h-shows" data-lb-group>
+        {recent.map((s, i) => (
           <li>
-            <a href={s.url}>
-              <Picture src={s.image!} alt={s.imageAlt!} formats={['avif', 'webp']} widths={[320, 640]} sizes="(max-width: 600px) 70vw, 300px" loading="lazy" />
+            <a {...recentPhotos[i].attrs}>
+              <Picture src={recentPhotos[i].image} alt={recentPhotos[i].alt} formats={['avif', 'webp']} widths={cardWidths(recentPhotos[i].image)} sizes={cardSizes(recentPhotos[i].image)} loading="lazy" />
               <span class="h-label">{s.dates}</span>
               <span class="h-show-t">{s.title}</span>
             </a>
@@ -435,5 +442,6 @@ const concerts = (soon.length ? soon : lately).slice(0, 2).map((s) => ({
   document.querySelector('[data-open-works]')?.addEventListener('click', (e) =>
     (e.currentTarget as HTMLElement).closest('figure')?.querySelector<HTMLAnchorElement>('a[data-lb]')?.click());
 </script>}
-{(heroPanel || home.rent.images.length > 0) && <Lightbox />}
+{recentPhotos.map((r) => <PhotoPanels cards={[]} context={r.context} />)}
+{(heroPanel || recentPhotos.length > 0 || home.rent.images.length > 0) && <Lightbox />}
 </Base>

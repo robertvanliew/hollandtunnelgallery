@@ -42,7 +42,9 @@ if (hero && latest && heroPanel) {
   const desc = latest.statements?.find((st) => st.photo?.src === hero.src.src)?.photoAlt;
   // Without a picture of their own, it is the show's picture: a painting is credited to whoever made it.
   const by = (latest.imageCaption ?? '').replace(/\*/g, '').split(',')[0].trim();
-  const artwork = !p.image && latest.artworks ? ((latest.artists ?? []).includes(by) ? by : 'the artist') : undefined;
+  // An artist's own picture shows their work, unless it is a photo of them (a crop focus, or a photographer's credit).
+  const ownWork = p.image && p.kind !== 'musician' && !p.imageFocus && !/\(photo:/i.test(p.imageAlt ?? '');
+  const artwork = ownWork ? p.name : !p.image && latest.artworks ? ((latest.artists ?? []).includes(by) ? by : 'the artist') : undefined;
   heroLb = {
     href: full.src, w: hero.src.width, h: hero.src.height, context: heroPanel.context.key,
     cap: escH(hero.alt) + (desc && desc !== hero.alt ? `<span class="lb-desc">${escH(desc)}</span>` : '') + rightsLine(artwork),

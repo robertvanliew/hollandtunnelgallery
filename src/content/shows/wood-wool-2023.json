@@ -6,6 +6,20 @@
   "type": "Exhibition",
   "startDate": "2023-07-22",
   "endDate": "2023-08-20",
-  "image": "../../assets/shows/wood-wool-glass-clay-2023.jpg",
-  "imageAlt": "Wood, Wool, Glass & Clay, 2023"
+  "image": "../../assets/shows/wood-wool-2023-naomi-beth-gans.jpg",
+  "imageAlt": "Naomi Beth Gans, weaving with a red and orange diamond on grey stripes, from Wood, Wool, Glass & Clay, 2023",
+  "artworks": true,
+  "gallery": [
+    {
+      "image": "../../assets/artists/kakyung-cho-wood-wool-2023.jpg",
+      "alt": "KaKyung Cho, tall clay vessel with a rough, fire-darkened surface, from Wood, Wool, Glass & Clay, 2023"
+    }
+  ],
+  "artists": [
+    "KaKyung Cho",
+    "Naomi Beth Gans",
+    "Romina Gonzales",
+    "Stuart Sachs",
+    "Tina Scepanovic"
+  ]
 }

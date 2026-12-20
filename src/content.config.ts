@@ -24,6 +24,10 @@ const shows = defineCollection({
       about: z.array(z.string()).optional(), // Exhibitions page "About the show" paragraphs
       image: image().optional(),
       imageAlt: z.string().optional(),
+      // A photo for the show's card on the home page only, for a show without a main picture. (A main picture
+      // also stands in on the profiles of its artists; one artist's work must not do that for the others.)
+      cardImage: image().optional(),
+      cardImageAlt: z.string().optional(),
       // The credit line under a picture: "Artist, *Title*, 2025, medium, size" (*…* sets the title in italics).
       // Without one, the description (alt text) is shown instead.
       imageCaption: z.string().optional(),

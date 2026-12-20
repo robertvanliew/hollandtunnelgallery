@@ -14,6 +14,8 @@ const box = 500; // the picture's width on a wide screen
 const cap = img?.focus ? 1600 : 1200;
 const widths = img ? [...new Set([480, 800, 1000, 1200].filter((w) => w < img.src.width && w < cap).concat(Math.min(img.src.width, cap)))] : [];
 const sizes = `(max-width: 960px) calc((100vw - 32px) * ${scale.toFixed(2)}), ${Math.round(box * scale)}px`;
+// The whole picture, never wider than its own file (a small one stays sharp instead of blurring).
+const fit = img && !img.focus ? `max-width: min(100%, ${img.src.width}px)` : undefined;
 const years = htgYears(p, a);
 const life = lifeYears(p);
 const st = STATUS[p.status];
@@ -37,10 +39,10 @@ const nSources = sourceList(p).length;
       {lb ? (
         <a href={lb.href} data-lb data-w={lb.w} data-h={lb.h} data-alt={img.alt} data-cap={lb.cap} data-context={lb.context}
           aria-label={`Enlarge photo: ${img.alt}`}>
-          <Picture src={img.src} alt={img.alt} formats={['avif', 'webp']} widths={widths} sizes={sizes} loading="eager" fetchpriority="high" />
+          <Picture src={img.src} alt={img.alt} formats={['avif', 'webp']} widths={widths} sizes={sizes} style={fit} loading="eager" fetchpriority="high" />
         </a>
       ) : (
-        <Picture src={img.src} alt={img.alt} formats={['avif', 'webp']} widths={widths} sizes={sizes} loading="eager" fetchpriority="high" />
+        <Picture src={img.src} alt={img.alt} formats={['avif', 'webp']} widths={widths} sizes={sizes} style={fit} loading="eager" fetchpriority="high" />
       )}
       <figcaption>{img.alt}</figcaption>
     </figure>

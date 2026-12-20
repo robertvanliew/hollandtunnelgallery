@@ -221,6 +221,23 @@ export const EDITABLE: EditableFile[] = [
               text('heading', 'Heading'),
               rich('aside', 'Note under the details', ONE_PARAGRAPH, false),
               {
+                key: 'gettingHere',
+                label: 'Getting here',
+                type: 'group',
+                fields: [
+                  text('heading', 'Heading'),
+                  {
+                    key: 'items',
+                    label: 'Ways to get here',
+                    type: 'list',
+                    itemLabel: 'Row',
+                    summary: 'title',
+                    help: 'Each row opens when a visitor clicks it. Add one for parking, for example.',
+                    fields: [text('title', 'Title'), rich('text', 'Directions', PARAGRAPHS)],
+                  },
+                ],
+              },
+              {
                 key: 'mapPhotos',
                 label: 'Photos on the map',
                 type: 'list',

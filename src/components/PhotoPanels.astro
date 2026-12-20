@@ -9,13 +9,14 @@ const { cards, context } = Astro.props;
 const arrow = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="square"/></svg>';
 ---
 {cards.map((c) => (
-  <template data-lb-person={c.key} data-name={c.name} data-href={c.href} data-cta={c.cta} data-thumb={c.thumb}>
+  <template data-lb-person={c.key} data-name={c.name} data-href={c.href} data-cta={c.cta} data-thumb={c.thumb} data-statement={c.statement ? '' : undefined}>
     {c.thumb && <img class="lbp-thumb" src={c.thumb} alt="" width="96" height="96" />}
     <h2 class="lbp-name">{c.name}</h2>
     {c.meta && <p class="lbp-meta">{c.meta}</p>}
-    <p class="lbp-bio">{c.bio}</p>
+    <p class:list={['lbp-bio', { 'lbp-short': c.statement }]}>{c.bio}</p>
+    {c.statement && <div class="lbp-statement">{c.statement.map((t) => <p>{t}</p>)}</div>}
     {c.seen && <p class="lbp-seen">{c.seen}</p>}
-    <a class="lbp-cta" href={c.href}>{c.cta}<Fragment set:html={arrow} /></a>
+    <div class="lbp-foot"><a class="lbp-cta" href={c.href}>{c.cta}<Fragment set:html={arrow} /></a></div>
   </template>
 ))}
 {context && (

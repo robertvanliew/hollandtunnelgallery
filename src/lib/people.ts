@@ -112,11 +112,15 @@ export function lifeYears(p: Pick<Person, 'born' | 'died'>) {
 
 export const htgYears = (p: Person, a: Archive) => [...new Set(p.showIds.map((s) => a.shows.get(s)!.year))].sort();
 
-/** Profile hero image: the artist's own image, else the newest of their shows that has one. */
+/** Profile hero image: the artist's own image, else the newest of their shows that has one. Never a picture
+ *  credited to someone else in the show ("Julie Lindell, a drawing…" on another artist's profile). */
 export function heroImage(p: Person, a: Archive) {
   if (p.image) return { src: p.image, alt: p.imageAlt!, focus: p.imageFocus };
   for (const id of p.showIds) {
     const s = a.shows.get(id)!;
+    const by = (s.imageCaption ?? s.imageAlt ?? '').split(',')[0].trim();
+    const others = [...(s.artists ?? []), ...(a.showPeople.get(id) ?? []).map((x) => a.bySlug.get(x)!.name)];
+    if (s.image && by !== p.name && others.includes(by)) continue;
     if (s.image) return { src: s.image, alt: s.imageAlt!, focus: undefined };
   }
   return null;

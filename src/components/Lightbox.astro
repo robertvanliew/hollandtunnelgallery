@@ -6,7 +6,8 @@
 // Motion (shared element): the photo grows out of its own tile into the viewer and shrinks back on close.
 // The full image is laid out at its final size and position, then animated from the tile with transform
 // and clip-path only (GPU, no layout), so the crop of the tile opens out into the whole picture.
-// Arrows, keys (← → Esc) and swipe move between photos. Reduced motion: a plain fade.
+// Arrows, keys (← → Esc), swipe and a strip of thumbnails move between photos. Reduced motion: a plain fade.
+// An artist's whole statement reads beside the photo (wide screens) or in a sheet over it (phones).
 ---
 <dialog class="lb" aria-label="Photo viewer">
   <div class="lb-stage">
@@ -14,8 +15,9 @@
   </div>
   <p class="lb-cap" aria-live="polite"></p>
   <aside class="lb-person" aria-label="About this photo"></aside>
+  <div class="lb-strip" role="group" aria-label="All photos"></div>
   <p class="lb-count" aria-hidden="true"></p>
-  <button class="lb-btn lb-close" type="button" aria-label="Close">
+  <button class="lb-btn lb-close" type="button" aria-label="Close" autofocus>
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="square"/></svg>
   </button>
   <button class="lb-btn lb-prev" type="button" aria-label="Previous photo">
@@ -42,7 +44,7 @@
   .lb-img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; will-change: transform, clip-path;
     user-select: none; -webkit-user-drag: none; box-shadow: none; }
   /* --lb-panel: width taken by the person panel on wide screens (0 when there is none). */
-  .lb-cap { position: absolute; left: calc((100vw - var(--lb-panel, 0px)) / 2); bottom: 18px; transform: translateX(-50%);
+  .lb-cap { position: absolute; left: calc((100vw - var(--lb-panel, 0px)) / 2); bottom: calc(18px + var(--lb-strip, 0px)); transform: translateX(-50%);
     /* A short measure, and lines balanced so no line ends on a stray word or two */
     width: min(600px, calc(100vw - var(--lb-panel, 0px) - 140px));
     margin: 0; text-align: center; font-size: 16px; line-height: 1.5; color: #fff; text-wrap: balance; opacity: 0; transition: opacity .25s ease; }
@@ -110,9 +112,49 @@
   .lbp-row b { display: block; font-size: 14px; font-weight: 600; }
   .lbp-row span span { display: block; font-size: 12px; color: #ffa070; }
   .lbp-row:active { background: rgba(255,255,255,.16); }
-  .lb.is-in .lb-btn, .lb.is-in .lb-cap, .lb.is-in .lb-count { opacity: 1; }
+  .lbp-row:is(button) { border: 0; font: inherit; cursor: pointer; }
+
+  /* The whole statement, with the link to the profile always in reach under it. */
+  .lbp-statement { margin: 22px 0 0; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.16); }
+  .lbp-statement p { margin: 0 0 14px; font-size: 16px; line-height: 1.65; color: #f0ece9; }
+  .lb-person:not(.is-multi) .lbp-short, .lb-person.is-multi .lbp-statement { display: none; }
+  .lb-person.is-multi .lbp-foot { display: contents; }
+  .lb-person:not(.is-multi) .lbp-statement ~ .lbp-foot { position: sticky; bottom: -32px; margin: 12px -32px -32px; padding: 14px 32px 20px; background: #181615; border-top: 1px solid rgba(255,255,255,.16); }
+  .lbp-statement ~ .lbp-foot .lbp-cta { margin-top: 0; }
+  .lb-person:focus-visible { outline: 3px solid var(--orange, #E75D18); outline-offset: -3px; }
+
+  /* Every photo in the group, to see what there is and jump to it. */
+  .lb-strip { position: absolute; left: 0; right: var(--lb-panel, 0px); bottom: 0; height: var(--lb-strip, 0px); box-sizing: border-box;
+    display: flex; align-items: center; justify-content: safe center; gap: 8px; padding: 0 16px; overflow-x: auto; overscroll-behavior-x: contain;
+    scrollbar-width: none; opacity: 0; transition: opacity .25s ease; }
+  .lb-strip::-webkit-scrollbar { display: none; }
+  .lb-strip button { flex: none; width: 64px; height: 64px; padding: 0; border: 0; background: #2a2725; cursor: pointer; opacity: .55;
+    outline: 2px solid transparent; outline-offset: 2px; transition: opacity .2s ease, outline-color .2s ease; }
+  .lb-strip img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .lb-strip button[aria-current] { opacity: 1; outline-color: #fff; }
+  .lb-strip button:focus-visible { opacity: 1; outline: 3px solid var(--orange, #E75D18); }
+  @media (hover: hover) and (pointer: fine) { .lb-strip button:hover { opacity: 1; } }
+  @media (max-width: 640px) { .lb-strip button { width: 48px; height: 48px; } }
+
+  /* A phone on its side: the photo needs the room more than its description does. */
+  @media (max-height: 500px) { .lb-cap .lb-desc { display: none; } }
+
+  /* Below the side panel's width, the statement is a sheet that slides up over the photo. */
+  .lbp-back { display: none; }
+  @media (max-width: 1023px) {
+    .lb-person { top: auto; left: 0; width: auto; height: 82dvh; padding: 0 20px 32px; transform: translateY(100%); z-index: 2;
+      border-top: 1px solid rgba(255,255,255,.2); overscroll-behavior: contain; }
+    .lb.is-in.has-sheet .lb-person { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+    .lb-person:not(.is-multi) .lbp-statement ~ .lbp-foot { margin-inline: -20px; padding-inline: 20px; }
+    .lbp-back { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; width: calc(100% + 40px); min-height: 56px;
+      margin: 0 -20px 20px; padding: 0 20px; border: 0; border-bottom: 1px solid rgba(255,255,255,.16);
+      background: #181615; color: #fff; font: 600 15px/1 var(--body, sans-serif); cursor: pointer; }
+    .lbp-back:focus-visible { outline: 3px solid var(--orange, #E75D18); outline-offset: -3px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .lb-person { transition: opacity .2s ease, visibility 0s; transform: none; } }
+  .lb.is-in .lb-strip, .lb.is-in .lb-btn, .lb.is-in .lb-cap, .lb.is-in .lb-count { opacity: 1; }
   .lb.is-single .lb-prev, .lb.is-single .lb-next, .lb.is-single .lb-count { display: none; }
-  @media (max-width: 640px) { .lb-cap { bottom: 20px; width: calc(100vw - 32px); font-size: 15px; } .lb-desc { font-size: 14px; } }
+  @media (max-width: 640px) { .lb-cap { bottom: calc(20px + var(--lb-strip, 0px)); width: calc(100vw - 32px); font-size: 15px; } .lb-desc { font-size: 14px; } }
   html.lb-lock { overflow: hidden; }
 </style>
 
@@ -135,7 +177,11 @@
     // row under the caption.
     const panel = dlg.querySelector<HTMLElement>('.lb-person')!;
     const WIDE = () => innerWidth >= 1024;
-    const PANEL_W = 360;
+    /** A statement gets a wider column than a short bio. */
+    const panelW = (p: ReturnType<typeof panelOf>) => (p?.people.length === 1 && p.people[0].dataset.statement !== undefined ? Math.round(Math.min(480, innerWidth * 0.36)) : 360);
+    const strip = dlg.querySelector<HTMLElement>('.lb-strip')!;
+    /** The strip's height; none for a single photo, or where the screen is too short to spare the room. */
+    const stripH = () => (items.length < 2 || innerHeight < 600 ? 0 : innerWidth <= 640 ? 72 : 92);
     /** The photo's panel: the people it names (data-person, space-separated), else the show, event or place it
      *  belongs to (data-context, or the page's one <template data-lb-context>). */
     const panelOf = (a: HTMLAnchorElement): { people: HTMLTemplateElement[]; context: HTMLTemplateElement | null } | null => {
@@ -157,13 +203,14 @@
       if (p && !WIDE()) {
         for (const t of p.people.length ? p.people : [p.context!]) {
           const d = t.dataset;
-          html += `<br><a class="lbp-row" href="${escHtml(d.href!)}">${d.thumb ? `<img src="${escHtml(d.thumb)}" alt="" width="44" height="44">` : ''}` +
-            `<span><b>${escHtml(d.name!)}</b><span>${escHtml(d.cta!)} →</span></span></a>`;
+          const read = d.statement !== undefined;
+          html += `<br>${read ? `<button type="button" class="lbp-row" data-sheet="${escHtml(d.lbPerson!)}">` : `<a class="lbp-row" href="${escHtml(d.href!)}">`}${d.thumb ? `<img src="${escHtml(d.thumb)}" alt="" width="44" height="44">` : ''}` +
+            `<span><b>${escHtml(d.name!)}</b><span>${read ? 'Read the statement' : escHtml(d.cta!)} →</span></span>${read ? '</button>' : '</a>'}`;
         }
       }
       return html;
     };
-    const panelWidth = (a: HTMLAnchorElement) => (WIDE() && panelOf(a) ? PANEL_W : 0);
+    const panelWidth = (a: HTMLAnchorElement) => (WIDE() && panelOf(a) ? panelW(panelOf(a)) : 0);
 
     /** Where the photo sits when fully open: as large as fits, centered, never upscaled past 1.0. */
     const finalRect = (a: HTMLAnchorElement) => {
@@ -171,6 +218,8 @@
       const pw = panelWidth(a);
       dlg!.style.setProperty('--lb-panel', `${pw}px`);
       const areaW = innerWidth - pw;
+      dlg!.style.setProperty('--lb-strip', `${stripH()}px`);
+      const areaH = innerHeight - stripH(); // the thumbnails keep the bottom edge
       const base = innerWidth < 640 ? 150 : 120;
       // A long caption (a photo's full description) gets room of its own, so it never covers the photo:
       // measure it at its real width, then fit the photo in the space above it.
@@ -183,14 +232,14 @@
       probe.remove();
       {
         // Usual case: centered, as before. Kept only when the caption fits below the photo.
-        const maxW = areaW - PAD() * 2, maxH = innerHeight - base;
+        const maxW = areaW - PAD() * 2, maxH = areaH - base;
         const s = Math.min(maxW / w, maxH / h, 1.6);
         const fw = w * s, fh = h * s;
-        const y = (innerHeight - fh) / 2 - (innerWidth < 640 ? 30 : 6);
-        if (y + fh <= innerHeight - reserve) return { x: (areaW - fw) / 2, y, w: fw, h: fh };
+        const y = (areaH - fh) / 2 - (innerWidth < 640 ? 30 : 6);
+        if (y + fh <= areaH - reserve) return { x: (areaW - fw) / 2, y, w: fw, h: fh };
       }
       const top = innerWidth < 640 ? 76 : 20; // clear of the close button on phones
-      const maxW = areaW - PAD() * 2, maxH = innerHeight - reserve - top;
+      const maxW = areaW - PAD() * 2, maxH = areaH - reserve - top;
       const s = Math.min(maxW / w, maxH / h, 1.6);
       const fw = w * s, fh = h * s;
       // Photo and description read as one block: the photo sits just above its caption, the block centered.
@@ -213,6 +262,20 @@
         clipPath: `inset(${iy}px ${ix}px ${iy}px ${ix}px)`,
       };
     };
+    /** The large photo: the link itself, or data-full when the link goes to a page (a show's card). */
+    const fullOf = (a: HTMLAnchorElement) => a.dataset.full ?? a.href;
+    /** Where the picture itself sits in its tile: a tile that shows it whole (object-fit: contain) has space around it. */
+    const tileRect = (t?: HTMLImageElement | null) => {
+      const r = t?.getBoundingClientRect();
+      if (!t || !r || !t.naturalWidth) return r;
+      const cs = getComputedStyle(t);
+      if (cs.objectFit !== 'contain') return r;
+      const px = (k: string) => parseFloat(cs.getPropertyValue(k)) || 0;
+      const l = px('padding-left') + px('border-left-width'), top = px('padding-top') + px('border-top-width');
+      const w = r.width - l - px('padding-right') - px('border-right-width'), h = r.height - top - px('padding-bottom') - px('border-bottom-width');
+      const s = Math.min(w / t.naturalWidth, h / t.naturalHeight), pw = t.naturalWidth * s, ph = t.naturalHeight * s;
+      return new DOMRect(r.left + l + (w - pw) / 2, r.top + top + (h - ph) / 2, pw, ph);
+    };
     const thumb = (a: HTMLAnchorElement) => a.querySelector('img') as HTMLImageElement | null;
     const visible = (r: DOMRect) => r.bottom > 0 && r.top < innerHeight && r.width > 0;
 
@@ -223,12 +286,60 @@
         if (t?.currentSrc) img.src = t.currentSrc;
         const full = new Image();
         full.decoding = 'async';
-        full.src = a.href;
-        const done = () => { if (items[index] === a) img.src = a.href; res(); };
+        full.src = fullOf(a);
+        const done = () => { if (items[index] === a) img.src = fullOf(a); res(); };
         full.decode().then(done, done);
         setTimeout(res, 160); // never wait long for the big file: the small one is already showing
       });
-    const preload = (i: number) => { const a = items[(i + items.length) % items.length]; if (a) new Image().src = a.href; };
+    const preload = (i: number) => { const a = items[(i + items.length) % items.length]; if (a) new Image().src = fullOf(a); };
+
+    /** A small file for the strip: data-thumb, else the smallest the tile offers, else the full photo. */
+    const stripSrc = (a: HTMLAnchorElement) => {
+      const t = thumb(a);
+      const set = a.querySelector<HTMLSourceElement>('source[type="image/webp"]')?.srcset || t?.srcset;
+      return a.dataset.thumb || set?.trim().split(/\s+/)[0] || t?.src || fullOf(a);
+    };
+    const buildStrip = () => {
+      strip.replaceChildren(...(items.length < 2 ? [] : items.map((a, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('aria-label', `Photo ${i + 1} of ${items.length}: ${a.dataset.alt ?? ''}`);
+        const im = new Image();
+        im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.src = stripSrc(a);
+        b.append(im);
+        b.addEventListener('click', () => goTo(i));
+        return b;
+      })));
+    };
+    const markStrip = () => {
+      [...strip.children].forEach((b, i) => (i === index ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')));
+      const b = strip.children[index] as HTMLElement | undefined;
+      if (b) strip.scrollTo({ left: b.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2, behavior: reduce.matches || !dlg!.open ? 'auto' : 'smooth' });
+    };
+
+    // Phones: the statement slides up over the photo, and "Back to the photo" (or Esc, or a tap above) lowers it.
+    let sheetFrom: string | null = null;
+    const closeSheet = () => {
+      if (!dlg!.classList.contains('has-sheet')) return false;
+      dlg!.classList.remove('has-sheet');
+      cap.querySelector<HTMLElement>(`[data-sheet="${CSS.escape(sheetFrom ?? '')}"]`)?.focus({ preventScroll: true });
+      return true;
+    };
+    const openSheet = (key: string) => {
+      const t = document.querySelector<HTMLTemplateElement>(`template[data-lb-person="${CSS.escape(key)}"]`);
+      if (!t) return;
+      sheetFrom = key;
+      const back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'lbp-back';
+      back.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Back to the photo';
+      back.addEventListener('click', closeSheet);
+      panel.classList.remove('is-multi');
+      panel.replaceChildren(back, t.content.cloneNode(true));
+      panel.scrollTop = 0;
+      dlg!.classList.add('has-sheet');
+      back.focus({ preventScroll: true });
+    };
 
     const label = () => {
       const a = items[index];
@@ -251,6 +362,10 @@
           return one;
         }));
       } else panel.replaceChildren((p!.people[0] ?? p!.context!).content.cloneNode(true));
+      panel.scrollTop = 0;
+      // A statement longer than the panel can be scrolled from the keyboard too.
+      if (wide && panel.querySelector('.lbp-statement')) panel.tabIndex = 0; else panel.removeAttribute('tabindex');
+      markStrip();
       count.textContent = `${index + 1} / ${items.length}`;
       preload(index + 1); preload(index - 1);
     };
@@ -261,16 +376,22 @@
       const group = a.closest('[data-lb-group]');
       // A photo inside its own [data-lb-group] opens alone; the page's other photos page through each other.
       items = Array.from((group ?? document).querySelectorAll<HTMLAnchorElement>('[data-lb]')).filter((x) => group || !x.closest('[data-lb-group]'));
+      // A picture shown twice on the page (at the top and in the grid) counts once.
+      const seen = new Map<string, HTMLAnchorElement>();
+      for (const x of items) if (!seen.has(fullOf(x)) || x === a) seen.set(fullOf(x), x);
+      items = [...seen.values()];
       index = items.indexOf(a);
       dlg!.classList.toggle('is-single', items.length < 2);
+      buildStrip();
       const f = finalRect(a);
       place(f);
       label();
       const t = thumb(a);
-      const tile = t?.getBoundingClientRect();
+      const tile = tileRect(t);
       await load(a);
       document.documentElement.classList.add('lb-lock');
       dlg!.showModal();
+      markStrip(); // now that it has a size
       requestAnimationFrame(() => dlg!.classList.add('is-in'));
       if (reduce.matches || !tile || !visible(tile)) {
         await img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }).finished;
@@ -291,9 +412,9 @@
       const a = items[index];
       const t = thumb(a);
       // Bring the tile into view behind the viewer so the photo can land back in it.
-      t?.closest('figure')?.scrollIntoView({ block: 'nearest' });
-      const tile = t?.getBoundingClientRect();
-      dlg!.classList.remove('is-in');
+      t?.closest('figure, li')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      const tile = tileRect(t);
+      dlg!.classList.remove('is-in', 'has-sheet');
       if (reduce.matches || !tile || !visible(tile)) {
         await img.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).finished;
       } else {
@@ -313,12 +434,16 @@
       busy = false;
     }
 
-    async function go(step: number) {
-      if (busy || items.length < 2) return;
+    const go = (step: number) => (busy || items.length < 2 ? undefined : goTo((index + step + items.length) % items.length, step));
+    let next: number | null = null; // a thumbnail picked while the last photo was still moving
+    async function goTo(i: number, step = i > index ? 1 : -1) {
+      if (busy) { next = i; return; }
+      if (i === index) return;
       busy = true;
+      dlg!.classList.remove('has-sheet');
       const prev = items[index];
       const pt = thumb(prev); if (pt) pt.style.visibility = '';
-      index = (index + step + items.length) % items.length;
+      index = i;
       const a = items[index];
       const dx = reduce.matches ? 0 : 48 * step;
       await img.animate([{ opacity: 1, transform: 'translateX(0px)' }, { opacity: 0, transform: `translateX(${-dx}px)` }],
@@ -331,6 +456,7 @@
       await img.animate([{ opacity: 0, transform: `translateX(${dx}px)` }, { opacity: 1, transform: 'translateX(0px)' }],
         { duration: 260, easing: 'cubic-bezier(.23,1,.32,1)' }).finished;
       busy = false;
+      if (next !== null) { const n = next; next = null; goTo(n); }
     }
 
     document.addEventListener('click', (e) => {
@@ -354,7 +480,11 @@
     dlg.querySelector('.lb-close')!.addEventListener('click', close);
     dlg.querySelector('.lb-prev')!.addEventListener('click', () => go(-1));
     dlg.querySelector('.lb-next')!.addEventListener('click', () => go(1));
-    dlg.addEventListener('cancel', (e) => { e.preventDefault(); close(); }); // Esc
+    dlg.addEventListener('cancel', (e) => { e.preventDefault(); if (!closeSheet()) close(); }); // Esc
+    cap.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-sheet]');
+      if (b) openSheet(b.dataset.sheet!);
+    });
     // On the document, not the dialog: paging rebuilds the side panel, and if focus was on a link in it,
     // focus falls back to the page, where a listener on the dialog would no longer hear the arrow keys.
     document.addEventListener('keydown', (e) => {
@@ -363,7 +493,7 @@
       if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
     });
     // Click on the dark area (not the photo or a button) closes.
-    dlg.addEventListener('click', (e) => { if (e.target === dlg || (e.target as Element).classList.contains('lb-stage')) close(); });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg || (e.target as Element).classList.contains('lb-stage')) { if (!closeSheet()) close(); } });
 
     // Swipe: a quick flick is enough (velocity), or a long drag.
     let sx = 0, sy = 0, st = 0, dragging = false;
@@ -386,6 +516,12 @@
     stage.addEventListener('pointerup', end);
     stage.addEventListener('pointercancel', () => { dragging = false; img.style.translate = ''; });
 
-    addEventListener('resize', () => { if (dlg.open && !busy) place(finalRect(items[index])); });
+    let wasWide = WIDE();
+    addEventListener('resize', () => {
+      if (!dlg.open || busy) return;
+      place(finalRect(items[index]));
+      if (WIDE() !== wasWide) { dlg.classList.remove('has-sheet'); label(); } // panel beside the photo <-> sheet over it
+      wasWide = WIDE();
+    });
   }
 </script>

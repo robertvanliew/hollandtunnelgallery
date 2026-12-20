@@ -6,6 +6,17 @@
   "type": "Two-person exhibition",
   "startDate": "2022-10-01",
   "endDate": "2022-11-20",
-  "image": "../../assets/shows/matter-of-fact-thornton-willis-and-bix-lye-2022.jpg",
-  "imageAlt": "Matter of Fact: Thornton Willis and Bix Lye, 2022"
+  "image": "../../assets/artists/thornton-willis-matter-of-fact-2022.jpg",
+  "imageAlt": "Thornton Willis, geometric painting of yellow, pink, grey and blue blocks, from Matter of Fact, 2022",
+  "artworks": true,
+  "gallery": [
+    {
+      "image": "../../assets/artists/bix-lye-matter-of-fact-2022.jpg",
+      "alt": "Bix Lye, block-shaped sculpture in blue and black with a yellow and turquoise wedge, from Matter of Fact, 2022"
+    }
+  ],
+  "artists": [
+    "Thornton Willis",
+    "Bix Lye"
+  ]
 }

@@ -68,6 +68,14 @@
   "visit": {
     "heading": "Plan your visit",
     "aside": "Bringing a class? <a href=\"/schools\">School visits for grades 6–12 →</a>",
+    "gettingHere": {
+      "heading": "Getting here",
+      "items": [
+        { "title": "By train from New York City", "text": "<p>Take Metro-North’s Hudson Line from Grand Central to Beacon. The fastest trains take about 75 minutes. <a href=\"https://www.mta.info/schedules\">Find a train on the MTA site</a>.</p><p>Beacon is across the river from Newburgh, so finish the trip by bus or taxi.</p>" },
+        { "title": "By bus or taxi from Beacon", "text": "<p>The Newburgh–Beacon Bridge Shuttle leaves from Beacon station about once an hour on weekends, timed to the trains. Get off at Broadway &amp; Liberty Street, about 15 minutes away, then walk about five minutes to the gallery. <a href=\"https://leprechaunlines.com/stewart-newburgh-beacon-shuttle/\">Check the shuttle timetable</a>.</p><p>A taxi or rideshare from the station also takes about 15 minutes.</p>" },
+        { "title": "By car", "text": "<p><strong>From the Thruway (I-87):</strong> take exit 17 and follow Route 17K east for about three miles. It becomes Broadway. Turn left on Chambers Street.</p><p><strong>From I-84:</strong> take exit 39 (39A if you’re coming over the bridge from Beacon) and follow Route 9W south to Broadway. Turn left on Broadway, then left on Chambers Street.</p><p>The gallery is on the right, about 65 miles from Midtown Manhattan.</p>" }
+      ]
+    },
     "mapPhotos": [
       {
         "image": { "src": "home/46-chambers-street-front.jpg", "alt": "Holland Tunnel Gallery at 46 Chambers Street, Newburgh NY: a three-story red-brick building with arched windows and a black roll-up door marked 46, between two black doors" },

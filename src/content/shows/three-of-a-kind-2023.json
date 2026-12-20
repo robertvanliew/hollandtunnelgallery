@@ -6,6 +6,22 @@
   "type": "Exhibition",
   "startDate": "2023-04-22",
   "endDate": "2023-06-04",
-  "image": "../../assets/shows/three-of-a-kind-2023.jpg",
-  "imageAlt": "Three of a Kind, 2023"
+  "image": "../../assets/artists/gemma-kahng-three-of-a-kind-2023.jpg",
+  "imageAlt": "Gemma Kahng, painting of a long-legged bird in a tiered turquoise gown, from Three of a Kind, 2023",
+  "artworks": true,
+  "gallery": [
+    {
+      "image": "../../assets/shows/three-of-a-kind-2023-julie-lindell.jpg",
+      "alt": "Julie Lindell, assemblage of found objects with a wheel on a wooden column, from Three of a Kind, 2023"
+    },
+    {
+      "image": "../../assets/shows/three-of-a-kind-2023-jacques-roch.jpg",
+      "alt": "Jacques Roch, abstract painting in yellow, green, blue and red, from Three of a Kind, 2023"
+    }
+  ],
+  "artists": [
+    "Gemma Kahng",
+    "Julie Lindell",
+    "Jacques Roch"
+  ]
 }

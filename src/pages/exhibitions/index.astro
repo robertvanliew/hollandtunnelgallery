@@ -8,6 +8,7 @@ import Lightbox from '../../components/Lightbox.astro';
 import PhotoPanels from '../../components/PhotoPanels.astro';
 import ViewerImage from '../../components/ViewerImage.astro';
 import { showPanel } from '../../lib/photoPanel';
+import { showPhoto } from '../../lib/showPhoto';
 import { onView, shortDate, longDate } from '../../lib/onview';
 import { eventNode } from '../../lib/jsonld';
 import { captionHtml } from '../../lib/caption';
@@ -42,6 +43,7 @@ const heroArtist = show?.artworks ? ((show.artists ?? []).includes(heroBy) ? her
 // from the show data (so the list keeps itself up to date).
 const todayIso = ov?.today ?? new Date().toISOString().slice(0, 10);
 const past = exhibitions.filter((s) => s.image && s.id !== show?.id && s.startDate <= todayIso).slice(0, 3);
+const pastPhotos = await Promise.all(past.map((s) => showPhoto(s, archive)));
 // Square tiles crop wider pictures: ask for a file wide enough to stay sharp (1200 at most, to protect the artists).
 const sq = (im: ImageMetadata) => Math.max(1, im.width / im.height);
 const squareSizes = (im: ImageMetadata) => `(max-width: 560px) calc((100vw - 32px) * ${sq(im).toFixed(2)}), (max-width: 900px) calc(48vw * ${sq(im).toFixed(2)}), ${Math.round(380 * sq(im))}px`;
@@ -132,10 +134,10 @@ const jsonld = show ? { "@context": "https://schema.org", ...eventNode(show, { p
         </div>
         <a class="link-arrow" href="#archive">Full archive →</a>
       </div>
-      <div class="past">
-        {past.map((p) => (
+      <div class="past" data-lb-group>
+        {past.map((p, i) => (
           <article>
-            <div class="img"><Picture src={p.image!} alt={p.imageAlt!} formats={['avif', 'webp']} widths={squareWidths(p.image!)} sizes={squareSizes(p.image!)} loading="lazy" decoding="async" /></div>
+            <a class="img" {...pastPhotos[i].attrs}><Picture src={p.image!} alt={p.imageAlt!} formats={['avif', 'webp']} widths={squareWidths(p.image!)} sizes={squareSizes(p.image!)} loading="lazy" decoding="async" /></a>
             <p class="when">{p.dates}</p>
             <h3><a href={p.url}>{p.title}</a></h3>
             {(p.description ?? p.about?.[0]) && <p>{truncate((p.description ?? p.about![0])!, 190)}</p>}
@@ -191,5 +193,6 @@ const jsonld = show ? { "@context": "https://schema.org", ...eventNode(show, { p
 <script src="/js/site.js" is:inline defer></script>
   {heroPanel && <PhotoPanels cards={heroPanel.used()} context={heroPanel.context} />}
   {gardenPanel && <PhotoPanels cards={gardenPanel.used().filter((c) => !heroPanel?.used().some((h) => h.key === c.key))} context={gardenPanel.context} />}
+  {pastPhotos.map((r) => <PhotoPanels cards={[]} context={r.context} />)}
   <Lightbox />
 </Base>

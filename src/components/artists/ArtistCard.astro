@@ -5,13 +5,17 @@ interface Props { p: Person; a: Archive }
 const { p, a } = Astro.props;
 const roles = rolesLine(p);
 const years = htgYears(p, a);
+// Cards crop to 4:5: a wider picture is shown larger than its card, so it needs a wider file to stay sharp.
+const k = p.image ? Math.max(1, p.image.width / p.image.height / 0.8) : 1;
+const widths = p.image ? [...new Set([280, 440, 640, 900].filter((w) => w < p.image!.width).concat(Math.min(p.image.width, 1200)))] : [];
+const sizes = `(max-width: 600px) ${Math.round(45 * k)}vw, ${Math.round(280 * k)}px`;
 ---
 <li class="card" data-group={p.group} data-shows={p.showIds.join(' ')} data-search={`${p.name} ${p.also_known_as.join(' ')} ${roles}`.toLowerCase()}>
   <a href={p.url}>
     <div class="card-media" style={`view-transition-name: art-${p.slug}`}>
       {p.image ? (
-        <Picture src={p.image} alt={p.imageAlt!} formats={['avif', 'webp']} widths={[280, 440, 640]}
-          sizes="(max-width: 600px) 45vw, 260px" loading="lazy" />
+        <Picture src={p.image} alt={p.imageAlt!} formats={['avif', 'webp']} widths={widths}
+          sizes={sizes} loading="lazy" style={p.imageFocus ? `object-position: ${p.imageFocus}` : undefined} />
       ) : (
         <span class={`mono mono-${p.group}`} aria-hidden="true"><b>{initials(p.name)}</b><small>{roles.split(' · ')[0]}</small></span>
       )}

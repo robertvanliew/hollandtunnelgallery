@@ -6,9 +6,11 @@
 // Pages render the cards as <template>s with <PhotoPanels>; photo links name theirs with data-person
 // (space-separated keys) and fall back to the page's data-lb-context template.
 import { getImage } from 'astro:assets';
-import { heroImage, htgYears, lifeYears, rolesLine, truncate, type Archive, type Person, type Show } from './people';
+import { htgYears, lifeYears, rolesLine, truncate, type Archive, type Person, type Show } from './people';
 
-export interface Card { key: string; name: string; href: string; cta: string; thumb?: string; meta: string; bio: string; seen?: string }
+export interface Card { key: string; name: string; href: string; cta: string; thumb?: string; meta: string; bio: string; seen?: string;
+  /** Their whole statement for this show, read beside the photo in place of the short bio. */
+  statement?: string[] }
 export interface Context {
   key: string;
   kicker: string;
@@ -20,6 +22,7 @@ export interface Context {
   cta: string;
 }
 
+/** Only a person's own picture: a show's photo beside their name would credit them with someone else's work. */
 const thumbOf = async (src?: ImageMetadata | null) =>
   src ? (await getImage({ src, width: 192, height: 192, fit: 'cover', format: 'webp' })).src : undefined;
 
@@ -32,7 +35,7 @@ export async function profileCard(p: Person, a: Archive): Promise<Card> {
   const yrs = htgYears(p, a);
   return {
     key: p.slug, name: p.name, href: p.url!, cta: 'View profile',
-    thumb: await thumbOf(heroImage(p, a)?.src),
+    thumb: await thumbOf(p.image),
     meta: [rolesLine(p), lifeYears(p)].filter(Boolean).join(' · '),
     bio: truncate(p.bio_short, 240),
     seen: yrs.length ? `At Holland Tunnel ${yrs.length > 3 ? `${yrs[0]}–${yrs[yrs.length - 1]}, ${p.showIds.length} shows` : yrs.join(', ')}` : undefined,
@@ -50,15 +53,19 @@ export async function showPanel(s: Show, a: Archive, onShowPage = true) {
   const people = (a.showPeople.get(s.id) ?? []).map((slug) => a.bySlug.get(slug)!).filter(Boolean);
   const published = people.filter((p) => p.published);
   const cards = new Map<string, Card>(); // by display name
-  for (const p of published) cards.set(p.name, await profileCard(p, a));
+  for (const p of published) {
+    const st = s.statements?.find((x) => x.by === p.name || a.findByName(x.by)?.slug === p.slug);
+    cards.set(p.name, { ...(await profileCard(p, a)), statement: st?.paragraphs });
+  }
   for (const st of s.statements ?? []) {
     const p = a.findByName(st.by);
     if (cards.has(st.by) || (p && cards.has(p.name))) continue;
     cards.set(st.by, {
-      key: stId(st.by), name: st.by, href: `${onShowPage ? '' : s.url}#${stId(st.by)}`, cta: 'Read the full statement',
+      key: stId(st.by), name: st.by, href: `${onShowPage ? '' : s.url}#${stId(st.by)}`, cta: onShowPage ? 'See it on this page' : 'See the show',
       thumb: await thumbOf(st.photo),
       meta: `${s.isMusic ? 'In' : 'Exhibiting in'} ${s.title}, ${s.year}`,
       bio: truncate(st.paragraphs.join(' '), 240),
+      statement: st.paragraphs,
     });
   }
   // Anyone else with a profile can be named in a caption too (a musician photographed during a show).
@@ -107,7 +114,7 @@ export async function showPanel(s: Show, a: Archive, onShowPage = true) {
 
   // The fallback: the show itself and who is in it.
   const listed = await Promise.all(published.slice(0, 6).map(async (p) => ({
-    name: p.name, href: p.url ?? undefined, thumb: await thumbOf(heroImage(p, a)?.src), meta: rolesLine(p),
+    name: p.name, href: p.url ?? undefined, thumb: await thumbOf(p.image), meta: rolesLine(p),
   })));
   const others = [...(s.artists ?? []), ...(s.performers ?? [])]
     .filter((n) => !published.some((p) => p.name === n || a.findByName(n)?.slug === p.slug))

@@ -14,7 +14,7 @@ import PhotoPanels from './PhotoPanels.astro';
 import { imageObject, rightsLine } from '../lib/imageRights';
 import type { Card } from '../lib/photoPanel';
 import { breadcrumbs, eventNode } from '../lib/jsonld';
-import { captionHtml } from '../lib/caption';
+import { captionHtml, creditParts } from '../lib/caption';
 import { SITE_URL } from '../lib/site';
 import '../styles/artists.css';
 
@@ -35,12 +35,12 @@ const names = [...people.map((p) => p.name), ...others];
 // Kept at 1200px: large enough to enjoy on screen, too small to print well (protects the artists' work).
 const full = (img: ImageMetadata) => getImage({ src: img, width: Math.min(img.width, 1200), format: 'webp' });
 const heroFull = s.image ? await full(s.image) : null;
-// The grid crops photos to 3:4 tiles (artworks are shown whole): a wider photo fills its tile larger than the
+// The grid crops every picture to the same 4:5 tile (the viewer shows it whole): a wider photo fills its tile larger than the
 // tile is wide, so it needs a wider file to stay sharp.
-const tileScale = (im: ImageMetadata) => (s.artworks ? 1 : Math.max(1, im.width / im.height / 0.75));
+const tileScale = (im: ImageMetadata) => Math.max(1, im.width / im.height / 0.8);
 const tileSizes = (im: ImageMetadata) => {
   const k = tileScale(im).toFixed(2);
-  return `(max-width: 640px) calc((100vw - 32px) * ${k}), (max-width: 1100px) calc(48vw * ${k}), ${Math.round(380 * tileScale(im))}px`;
+  return `(max-width: 560px) calc((100vw - 32px) * ${k}), (max-width: 900px) calc(48vw * ${k}), ${Math.round(380 * tileScale(im))}px`;
 };
 const tileWidths = (im: ImageMetadata) => [...new Set([400, 700, 1000].filter((w) => w < im.width).concat(Math.min(im.width, 1200)))]; // 1200 at most, as above
 const galleryFull = await Promise.all((s.gallery ?? []).map((g) => full(g.image)));
@@ -57,9 +57,17 @@ const photoCap = (st: NonNullable<Show['statements']>[number]) =>
 const panel = await showPanel(s, a);
 const cards = panel.cards;
 const heroPeople = s.image ? await panel.find(s.imageCaption, s.imageAlt) : [];
+const heroTile = s.artworks && s.image && s.gallery?.length ? [{ image: s.image, alt: s.imageAlt!, caption: s.imageCaption }] : [];
 const galleryPeople = await Promise.all((s.gallery ?? []).map((g) => panel.find(g.caption, g.alt)));
 const statementPeople = await Promise.all((s.statements ?? []).map(async (st) => { const c = cards.get(st.by); return c ? [c] : panel.find(st.by); }));
 const usedCards = [...new Set([...panel.used(), ...statementPeople.flat()])];
+// The pictures in the grid: an exhibition of artworks shows the painting from the top of the page here too, so
+// the set is complete (the viewer counts it once).
+const tiles = [
+  ...heroTile.map((g) => ({ ...g, full: heroFull!, who: heroPeople })),
+  ...(s.gallery ?? []).map((g, i) => ({ ...g, full: galleryFull[i], who: galleryPeople[i] })),
+];
+const mediaTitle = s.video ? 'Photos & video' : s.artworks ? 'The works' : 'Photos';
 /** Enlarged view: the credit line, then the full description of the picture when the caption is shorter. */
 const withDesc = (caption: string | undefined, alt: string) =>
   captionHtml(caption ?? alt) + (caption && plain(caption) !== alt ? `<span class="lb-desc">${esc(alt)}</span>` : '');
@@ -150,7 +158,7 @@ const jsonld = {
         <a href={heroFull!.src} data-lb data-w={s.image.width} data-h={s.image.height} data-alt={plain(s.imageCaption ?? s.imageAlt!)}
           data-cap={withDesc(s.imageCaption, s.imageAlt!) + rights(s.imageCaption)} data-person={panel.keys(heroPeople)} aria-label={`Enlarge: ${plain(s.imageCaption ?? s.imageAlt!)}`}>
           <Picture src={s.image} alt={s.imageAlt!} formats={['avif', 'webp']} widths={[480, 800, 1200]}
-            sizes="(max-width: 960px) calc(100vw - 32px), 560px" loading="eager" fetchpriority="high" />
+            sizes="(max-width: 960px) calc(100vw - 32px), 560px" style={`max-width: min(100%, ${s.image.width}px)`} loading="eager" fetchpriority="high" />
         </a>
         <figcaption set:html={captionHtml(s.imageCaption ?? s.imageAlt ?? '')} />
       </figure>
@@ -208,7 +216,10 @@ const jsonld = {
   )}
   {(s.video || s.gallery?.length) && (
     <section class="show-media" aria-labelledby="sm-h">
-      <h2 id="sm-h" class="block-h" style="font:400 30px/1 var(--display);letter-spacing:.05em;margin:0 0 18px">Photos &amp; video</h2>
+      <div class="sm-head">
+        <h2 id="sm-h">{mediaTitle}</h2>
+        {tiles.length > 0 && <p>Select a picture to see it whole</p>}
+      </div>
       {s.video && (
         <figure class="sm-video">
           <video controls playsinline preload="none" poster={posterSrc} width="406" height="720">
@@ -218,19 +229,30 @@ const jsonld = {
         </figure>
       )}
       {s.gallery && (
-        <ul class:list={['sm-grid', { art: s.artworks }]}>
-          {s.gallery.map((g, i) => (
+        <ul class:list={['sm-grid', { two: tiles.length === 2 }]}>
+          {tiles.map((g) => {
+            const c = creditParts(g.caption);
+            const card = c && cards.get(c.by);
+            return (
             <li>
               <figure>
-                <a href={galleryFull[i].src} data-lb data-w={g.image.width} data-h={g.image.height} data-alt={plain(g.caption ?? g.alt)}
-                  data-cap={withDesc(g.caption, g.alt) + rights(g.caption)} data-person={panel.keys(galleryPeople[i])} aria-label={`Enlarge: ${plain(g.caption ?? g.alt)}`}>
+                <a href={g.full.src} data-lb data-w={g.image.width} data-h={g.image.height} data-alt={plain(g.caption ?? g.alt)}
+                  data-cap={withDesc(g.caption, g.alt) + rights(g.caption)} data-person={panel.keys(g.who)} aria-label={`Enlarge: ${plain(g.caption ?? g.alt)}`}>
                   <Picture src={g.image} alt={g.alt} formats={['avif', 'webp']} widths={tileWidths(g.image)}
                     sizes={tileSizes(g.image)} loading="lazy" decoding="async" />
+                  <span class="sm-zoom" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 2h5v5M16 2l-6 6M7 16H2v-5M2 16l6-6" /></svg></span>
                 </a>
-                <figcaption set:html={captionHtml(g.caption ?? g.alt)} />
+                {c ? (
+                  <figcaption>
+                    <cite class="sm-t">{c.title}</cite>
+                    <span class="sm-by">{card ? <a href={card.href}>{c.by}</a> : c.by}</span>
+                    {c.details && <span class="sm-d">{c.details}</span>}
+                  </figcaption>
+                ) : <figcaption set:html={captionHtml(g.caption ?? g.alt)} />}
               </figure>
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
     </section>

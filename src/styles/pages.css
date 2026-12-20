@@ -279,16 +279,18 @@ textarea { min-height: 140px; resize: vertical; }
 .artist-list { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 24px; }
 .artist-list li { padding: 4px 0; color: var(--htg-ink); font-weight: 500; }
 
-.past { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2.4vw, 32px); }
-@media (max-width: 900px) { .past { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 560px) { .past { grid-template-columns: 1fr; } }
-.past article .img { aspect-ratio: 1; overflow: hidden; background: var(--htg-wash); margin-bottom: 14px; }
+.past { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 32px); }
+@media (max-width: 900px) { .past { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .past { grid-template-columns: minmax(0, 1fr); } }
+.past article .img { display: block; height: auto; position: relative; z-index: 1; /* above the card link: the photo opens in the viewer */ aspect-ratio: 1; overflow: hidden; background: var(--htg-wash); margin-bottom: 14px; }
+.past article .img picture { position: absolute; inset: 0; }
+.past article .img:focus-visible { outline: 3px solid var(--htg-orange); outline-offset: 3px; }
 .past article img { width: 100%; height: 100%; object-fit: cover; }
 .past .when { font-family: var(--display); font-size: 20px; color: var(--htg-orange); letter-spacing: .05em; margin: 0 0 4px; }
 .past p { font-size: 15px; }
 .past article { position: relative; }
 .past h3 a { color: inherit; text-decoration: none; }
-.past h3 a::after { content: ""; position: absolute; inset: 0; } /* the whole card is the link */
+.past h3 a::after { content: ""; position: absolute; inset: 0; } /* the text is the link to the show */
 @media (hover: hover) and (pointer: fine) { .past article:hover h3 { color: var(--htg-orange); } }
 
 .year-list { list-style: none; padding: 0; margin: 0; }

@@ -6,6 +6,25 @@
   "type": "Exhibition",
   "startDate": "2023-06-10",
   "endDate": "2023-07-16",
-  "image": "../../assets/shows/down-to-earth-2023.jpg",
-  "imageAlt": "Down To Earth, 2023"
+  "image": "../../assets/artists/gerda-van-leeuwen-duology-25.jpg",
+  "imageAlt": "Gerda van Leeuwen, Duology #25: pale and grey bands with amber spots beside a deep moss-green field",
+  "imageCaption": "Gerda van Leeuwen, *Duology #25*",
+  "artworks": true,
+  "gallery": [
+    {
+      "image": "../../assets/artists/kent-peterson-untitled-1986.jpg",
+      "alt": "Kent Peterson, Untitled 1986: a weathered grey and rose surface with a dark square in one corner",
+      "caption": "Kent Peterson, *Untitled 1986*"
+    },
+    {
+      "image": "../../assets/artists/peter-yamaoka-gilded-medusa.jpg",
+      "alt": "Peter Yamaoka, Gilded Medusa: a dark surface densely flecked with gold and green",
+      "caption": "Peter Yamaoka, *Gilded Medusa*"
+    }
+  ],
+  "artists": [
+    "Gerda van Leeuwen",
+    "Kent Peterson",
+    "Peter Yamaoka"
+  ]
 }

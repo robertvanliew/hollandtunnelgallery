@@ -1,6 +1,6 @@
 ---
 // "Plan your visit": address, hours, admission, this weekend's weather, contact, and the painted map with
-// its photos. One section, shared by the home page and every exhibition and event page (id="visit").
+// its photos, then how to get here by train, bus and car. One section, shared by the home page and every exhibition and event page (id="visit").
 // Text and map photos come from src/data/pages/home.json (admin: "Home page"); the address, hours and
 // contact details from src/data/gallery.json.
 import '../styles/home.css';
@@ -62,6 +62,17 @@ const mapPhotos = home.visit.mapPhotos.map((p) => ({
         </div>
       </figcaption>
     </figure>
+  </div>
+  <div class="h-wrap h-getting" id="getting-here">
+    <h3 class="h-getting-h">{home.visit.gettingHere.heading}</h3>
+    <div class="h-rows">
+      {home.visit.gettingHere.items.map((r) => (
+        <details>
+          <summary>{r.title}<svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path class="h-plus-v" d="M10 3v14" /><path d="M3 10h14" /></svg></summary>
+          <div class="h-row-text" set:html={r.text} />
+        </details>
+      ))}
+    </div>
   </div>
   <!-- "After Dia": the Dia Beacon day-trip planner (src/pages/dia-beacon-day-trip.astro) -->
   <div class="h-wrap">

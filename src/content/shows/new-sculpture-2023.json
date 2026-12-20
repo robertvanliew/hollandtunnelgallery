@@ -5,5 +5,23 @@
   "venue": "Holland Tunnel Newburgh",
   "type": "Solo exhibition",
   "startDate": "2023-08-26",
-  "endDate": "2023-09-24"
+  "endDate": "2023-09-24",
+  "image": "../../assets/artists/vivien-collens-homage-to-david-smith-2022.jpg",
+  "imageAlt": "Vivien Collens, Homage to David Smith, 2022: a tall orange sculpture of stacked, riveted metal plates",
+  "imageCaption": "Vivien Collens, *Homage to David Smith*, 2022, welded aluminum, powder coated, 96 x 48 x 16 inches",
+  "artworks": true,
+  "artists": [
+    "Vivien Collens"
+  ],
+  "reception": "Saturday, Aug 26, 2023, 3–5 pm",
+  "program": [
+    {
+      "date": "Sat, Aug 26, 2023 · 3–5 pm",
+      "text": "Opening reception"
+    },
+    {
+      "date": "Sun, Sep 24, 2023 · 3–5 pm",
+      "text": "Closing reception"
+    }
+  ]
 }
